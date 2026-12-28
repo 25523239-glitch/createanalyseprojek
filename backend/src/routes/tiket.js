@@ -5,10 +5,21 @@ const db = require('../db');
 const { notFound, forbidden, conflict } = require('../utils/errors');
 const { authenticate, authorize } = require('../middleware/auth');
 const { validate } = require('../middleware/validate');
+const { createRateLimiter } = require('../middleware/rateLimit');
 const { idParam, paginasi } = require('../validation');
 const { ambilEvent, pastikanPemilik } = require('./events');
 
 const router = express.Router();
+
+const pesanLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 20,
+  pesan: 'Terlalu banyak permintaan pemesanan tiket. Silakan tunggu sebentar.',
+});
+
+// Cache idempotensi jangka pendek (10 menit) untuk mencegah pemesanan ganda akibat repeated request.
+const idempotencyCache = new Map();
+const IDEMPOTENCY_TTL_MS = 10 * 60 * 1000;
 
 const pesanSchema = z.object({
   id_event: z.number().int().positive(),
@@ -17,39 +28,90 @@ const pesanSchema = z.object({
 
 const SELECT_TIKET = `
   SELECT t.id_tiket, t.kode_tiket, t.id_event, e.nama_event, e.lokasi, e.tanggal_mulai, e.tanggal_selesai,
-         t.id_pemesan, t.jumlah, t.harga_satuan, t.jumlah * t.harga_satuan AS total, t.tanggal_pesan
+         p.nama AS penyelenggara, t.id_pemesan, pm.nama AS nama_pemesan, pm.email AS email_pemesan,
+         t.jumlah, t.harga_satuan, t.jumlah * t.harga_satuan AS total, t.tanggal_pesan
   FROM tiket t
-  JOIN event e ON t.id_event = e.id_event`;
+  JOIN event e ON t.id_event = e.id_event
+  JOIN pengguna p ON e.id_penyelenggara = p.id_pengguna
+  JOIN pengguna pm ON t.id_pemesan = pm.id_pengguna`;
 
 // F5 Pemesanan tiket. Satu pesanan = satu baris dengan satu kode unik.
 // Harga disalin ke harga_satuan saat pesan (catatan historis, tidak ikut berubah bila harga event diubah).
-router.post('/tiket', authenticate, authorize('wisatawan'), validate({ body: pesanSchema }), async (req, res) => {
+router.post('/tiket', authenticate, authorize('wisatawan'), pesanLimiter, validate({ body: pesanSchema }), async (req, res) => {
   const { id_event, jumlah } = req.valid.body;
-  const kode = `TKT-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
+  const rawIdemKey = typeof req.headers['idempotency-key'] === 'string' ? req.headers['idempotency-key'].trim() : '';
+  const idemCacheKey = rawIdemKey ? `${req.user.id}:${rawIdemKey}` : null;
 
-  const idTiket = await db.withTransaction(async (conn) => {
-    const [[event]] = await conn.query(
-      'SELECT harga_tiket, tanggal_selesai >= CURDATE() AS masih_berlaku FROM event WHERE id_event = ? LOCK IN SHARE MODE',
-      [id_event],
-    );
-    if (!event) throw notFound('Event tidak ditemukan');
-    if (!event.masih_berlaku) throw conflict('Event sudah selesai, tiket tidak bisa dipesan');
+  if (idemCacheKey) {
+    const now = Date.now();
+    if (idempotencyCache.size > 500) {
+      for (const [k, v] of idempotencyCache.entries()) {
+        if (v.expiresAt <= now) idempotencyCache.delete(k);
+      }
+    }
+    const existing = idempotencyCache.get(idemCacheKey);
+    if (existing && existing.expiresAt > now) {
+      if (existing.pending) {
+        throw conflict('Permintaan pemesanan yang sama sedang diproses');
+      }
+      return res.status(existing.status).json({ data: existing.data });
+    }
+    idempotencyCache.set(idemCacheKey, { pending: true, expiresAt: now + 30000 });
+  }
 
-    const [izin] = await conn.query(
-      "SELECT 1 FROM izin_event WHERE id_event = ? AND status = 'disetujui' LIMIT 1",
-      [id_event],
-    );
-    if (izin.length === 0) throw conflict('Event belum mendapat izin, tiket belum bisa dipesan');
+  try {
+    const kode = `TKT-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
 
-    const [hasil] = await conn.query(
-      'INSERT INTO tiket (kode_tiket, id_event, id_pemesan, jumlah, harga_satuan) VALUES (?, ?, ?, ?, ?)',
-      [kode, id_event, req.user.id, jumlah, event.harga_tiket],
-    );
-    return hasil.insertId;
-  });
+    const idTiket = await db.withTransaction(async (conn) => {
+      const [[event]] = await conn.query(
+        'SELECT harga_tiket, tanggal_selesai >= CURDATE() AS masih_berlaku FROM event WHERE id_event = ? FOR UPDATE',
+        [id_event],
+      );
+      if (!event) throw notFound('Event tidak ditemukan');
+      if (!event.masih_berlaku) throw conflict('Event sudah selesai, tiket tidak bisa dipesan');
 
-  const [data] = await db.query(`${SELECT_TIKET} WHERE t.id_tiket = ?`, [idTiket]);
-  res.status(201).json({ data });
+      const [izin] = await conn.query(
+        "SELECT 1 FROM izin_event WHERE id_event = ? AND status = 'disetujui' LIMIT 1",
+        [id_event],
+      );
+      if (izin.length === 0) throw conflict('Event belum mendapat izin, tiket belum bisa dipesan');
+
+      const [[kerjaSama]] = await conn.query(
+        "SELECT id_kerja_sama, jumlah_tiket_diajukan FROM kerja_sama_tiket WHERE id_event = ? AND status = 'disetujui' ORDER BY id_kerja_sama DESC LIMIT 1",
+        [id_event],
+      );
+      if (!kerjaSama) throw conflict('Event belum memiliki kerja sama penjualan tiket yang disetujui');
+
+      const [[terjualRow]] = await conn.query(
+        'SELECT COALESCE(SUM(jumlah), 0) AS terjual FROM tiket WHERE id_event = ?',
+        [id_event],
+      );
+      const terjual = Number(terjualRow?.terjual ?? 0);
+      const sisa = Number(kerjaSama.jumlah_tiket_diajukan) - terjual;
+      if (sisa <= 0) throw conflict('Kuota tiket untuk event ini sudah habis');
+      if (jumlah > sisa) throw conflict(`Kuota tiket tidak mencukupi (tersisa ${sisa} tiket)`);
+
+      const [hasil] = await conn.query(
+        'INSERT INTO tiket (kode_tiket, id_event, id_pemesan, jumlah, harga_satuan) VALUES (?, ?, ?, ?, ?)',
+        [kode, id_event, req.user.id, jumlah, event.harga_tiket],
+      );
+      return hasil.insertId;
+    });
+
+    const [data] = await db.query(`${SELECT_TIKET} WHERE t.id_tiket = ?`, [idTiket]);
+    if (idemCacheKey) {
+      idempotencyCache.set(idemCacheKey, {
+        pending: false,
+        status: 201,
+        data,
+        expiresAt: Date.now() + IDEMPOTENCY_TTL_MS,
+      });
+    }
+    res.status(201).json({ data });
+  } catch (err) {
+    if (idemCacheKey) idempotencyCache.delete(idemCacheKey);
+    throw err;
+  }
 });
 
 router.get('/tiket/saya', authenticate, validate({ query: z.object(paginasi) }), async (req, res) => {

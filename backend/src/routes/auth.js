@@ -3,10 +3,18 @@ const bcrypt = require('bcryptjs');
 const { z } = require('zod');
 const db = require('../db');
 const { HttpError } = require('../utils/errors');
+const { updateById } = require('../utils/sql');
 const { authenticate, signToken } = require('../middleware/auth');
 const { validate } = require('../middleware/validate');
+const { createRateLimiter } = require('../middleware/rateLimit');
 
 const router = express.Router();
+
+const authLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 25,
+  pesan: 'Terlalu banyak percobaan autentikasi. Silakan tunggu beberapa menit.',
+});
 
 // Staf dan kepala dinas dibuat oleh admin lewat database, tidak bisa mendaftar sendiri.
 const registerSchema = z.object({
@@ -21,9 +29,23 @@ const loginSchema = z.object({
   kata_sandi: z.string().min(1).max(72),
 });
 
+const updateProfileSchema = z
+  .object({
+    nama: z.string().trim().min(1, 'Nama tidak boleh kosong').max(100).optional(),
+    kata_sandi_lama: z.string().min(1).max(72).optional(),
+    kata_sandi_baru: z.string().min(8, 'Kata sandi baru minimal 8 karakter').max(72).optional(),
+  })
+  .refine((d) => d.nama !== undefined || d.kata_sandi_baru !== undefined, {
+    message: 'Kirim minimal nama atau kata_sandi_baru',
+  })
+  .refine((d) => !d.kata_sandi_baru || Boolean(d.kata_sandi_lama), {
+    message: 'kata_sandi_lama wajib diisi saat mengubah kata sandi',
+    path: ['kata_sandi_lama'],
+  });
+
 const publik = (p) => ({ id_pengguna: p.id_pengguna, nama: p.nama, email: p.email, peran: p.peran });
 
-router.post('/auth/register', validate({ body: registerSchema }), async (req, res) => {
+router.post('/auth/register', authLimiter, validate({ body: registerSchema }), async (req, res) => {
   const { nama, email, kata_sandi, peran } = req.valid.body;
   const hash = await bcrypt.hash(kata_sandi, 10);
   const [hasil] = await db.pool.query(
@@ -34,7 +56,7 @@ router.post('/auth/register', validate({ body: registerSchema }), async (req, re
   res.status(201).json({ data: { pengguna, token: signToken(pengguna) } });
 });
 
-router.post('/auth/login', validate({ body: loginSchema }), async (req, res) => {
+router.post('/auth/login', authLimiter, validate({ body: loginSchema }), async (req, res) => {
   const { email, kata_sandi } = req.valid.body;
   const [pengguna] = await db.query('SELECT * FROM pengguna WHERE email = ?', [email]);
   let cocok = false;
@@ -53,6 +75,30 @@ router.get('/auth/me', authenticate, async (req, res) => {
   const [pengguna] = await db.query('SELECT * FROM pengguna WHERE id_pengguna = ?', [req.user.id]);
   if (!pengguna) throw new HttpError(401, 'Pengguna tidak ditemukan', 'TOKEN_TIDAK_VALID');
   res.json({ data: publik(pengguna) });
+});
+
+router.patch('/auth/me', authenticate, validate({ body: updateProfileSchema }), async (req, res) => {
+  const [pengguna] = await db.query('SELECT * FROM pengguna WHERE id_pengguna = ?', [req.user.id]);
+  if (!pengguna) throw new HttpError(401, 'Pengguna tidak ditemukan', 'TOKEN_TIDAK_VALID');
+
+  const updates = {};
+  if (req.valid.body.nama !== undefined) {
+    updates.nama = req.valid.body.nama;
+  }
+  if (req.valid.body.kata_sandi_baru !== undefined) {
+    let cocok = false;
+    try {
+      cocok = await bcrypt.compare(req.valid.body.kata_sandi_lama, pengguna.kata_sandi_hash);
+    } catch {
+      cocok = false;
+    }
+    if (!cocok) throw new HttpError(400, 'Kata sandi lama tidak sesuai', 'SANDI_LAMA_SALAH');
+    updates.kata_sandi_hash = await bcrypt.hash(req.valid.body.kata_sandi_baru, 10);
+  }
+
+  await updateById(db.pool, 'pengguna', 'id_pengguna', req.user.id, updates);
+  const [terbaru] = await db.query('SELECT * FROM pengguna WHERE id_pengguna = ?', [req.user.id]);
+  res.json({ data: publik(terbaru || { ...pengguna, ...updates }) });
 });
 
 module.exports = router;
