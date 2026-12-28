@@ -28,6 +28,7 @@ export class ApiError extends Error {
 
 type UnauthorizedListener = () => void;
 const unauthorizedListeners = new Set<UnauthorizedListener>();
+const inFlightGetRequests = new Map<string, Promise<unknown>>();
 
 export function onUnauthorized(listener: UnauthorizedListener): () => void {
   unauthorizedListeners.add(listener);
@@ -83,47 +84,72 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     }
   }
 
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      ...rest,
-      headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    });
-  } catch {
-    throw new ApiError(
-      0,
-      'Tidak dapat terhubung ke server EventJogja. Periksa koneksi jaringan atau pastikan backend berjalan.',
-      'NETWORK_ERROR',
-      undefined,
-      true,
-    );
+  const method = (rest.method || 'GET').toUpperCase();
+  const dedupeKey =
+    method === 'GET' && !rest.signal ? `${headers.get('Authorization') || 'anon'}::${url}` : null;
+
+  if (dedupeKey) {
+    const existing = inFlightGetRequests.get(dedupeKey);
+    if (existing) {
+      return existing as Promise<T>;
+    }
   }
 
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
-  let payload: unknown = null;
-  try {
-    payload = await response.json();
-  } catch {
-    payload = null;
-  }
-
-  if (!response.ok) {
-    const errBody = payload as Partial<ApiErrorBody> | null;
-    const kode = errBody?.error?.kode || `HTTP_${response.status}`;
-    const pesan = errBody?.error?.pesan || `Permintaan gagal dengan status ${response.status}`;
-    const detail = errBody?.error?.detail;
-
-    if (response.status === 401 && !skipAuth && getStoredToken()) {
-      setStoredToken(null);
-      for (const listener of unauthorizedListeners) listener();
+  const execute = async (): Promise<T> => {
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        ...rest,
+        headers,
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      });
+    } catch {
+      throw new ApiError(
+        0,
+        'Tidak dapat terhubung ke server EventJogja. Periksa koneksi jaringan atau pastikan backend berjalan.',
+        'NETWORK_ERROR',
+        undefined,
+        true,
+      );
     }
 
-    throw new ApiError(response.status, pesan, kode, detail, false);
+    if (response.status === 204) {
+      return undefined as T;
+    }
+
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+
+    if (!response.ok) {
+      const errBody = payload as Partial<ApiErrorBody> | null;
+      const kode = errBody?.error?.kode || `HTTP_${response.status}`;
+      const pesan = errBody?.error?.pesan || `Permintaan gagal dengan status ${response.status}`;
+      const detail = errBody?.error?.detail;
+
+      if (response.status === 401 && !skipAuth && getStoredToken()) {
+        setStoredToken(null);
+        for (const listener of unauthorizedListeners) listener();
+      }
+
+      throw new ApiError(response.status, pesan, kode, detail, false);
+    }
+
+    return payload as T;
+  };
+
+  const promise = execute().finally(() => {
+    if (dedupeKey) {
+      inFlightGetRequests.delete(dedupeKey);
+    }
+  });
+
+  if (dedupeKey) {
+    inFlightGetRequests.set(dedupeKey, promise);
   }
 
-  return payload as T;
+  return promise;
 }
