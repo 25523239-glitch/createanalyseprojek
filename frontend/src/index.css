@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+:root {
+  --ej-primary: #1f3a2e;
+  --ej-primary-hover: #2d5241;
+  --ej-accent: #c49a5a;
+  --ej-accent-accessible: #8b672d;
+  --ej-sage: #dce5d6;
+  --ej-bg: #faf7f2;
+  --ej-surface: #ffffff;
+  --ej-ink: #16261f;
+  --ej-ink-kpi: #241a14;
+  --ej-ink-table: #2c2621;
+  --ej-muted: #5a6860;
+  --ej-muted-ui: #585e69;
+  --ej-border: #e1e7df;
+  --ej-border-warm: #eae0d3;
+  --ej-cta-orange: #db6820;
+  --ej-logout-orange: #d06219;
+  --ej-wood: #8b5e3c;
+}
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--ej-bg);
+    color: var(--ej-ink);
+  }
+
+  h1, h2, .font-editorial {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+  }
+
+  .font-display-jogja {
+    font-family: 'Pochaevsk', 'Cormorant Garamond', Georgia, serif;
+  }
+
+  .font-script-brand {
+    font-family: 'Oleo Script Swash Caps', 'Cormorant Garamond', cursive;
+  }
+
+  .font-mono-code {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  :focus-visible {
+    outline: 2px solid #2d5241;
+    outline-offset: 2px;
+  }
+}
+
+/* Efek garis potong tiket berlubang sisi kiri-kanan sesuai kartu E-Tiket Figma */
+.ticket-perforation {
+  position: relative;
+  border-top: 2px dashed #dbdee3;
+}
+.ticket-perforation::before,
+.ticket-perforation::after {
+  content: '';
+  position: absolute;
+  top: -13px;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background-color: #faf7f2;
+  border: 1px solid #e1e7df;
+}
+.ticket-perforation::before {
+  left: -12px;
+}
+.ticket-perforation::after {
+  right: -12px;
+}
