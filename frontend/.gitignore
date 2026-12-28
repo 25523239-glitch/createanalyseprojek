@@ -1,6 +1,16 @@
 node_modules/
 dist/
+build/
+coverage/
 .vite/
+.cache/
+.eslintcache
 *.tsbuildinfo
 .env
+.env.*
+!.env.example
 *.local
+*.log
+*.pem
+*.key
+*.token

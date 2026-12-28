@@ -1,0 +1,71 @@
+# Dependencies
+node_modules/
+
+# Environment variables (pertahankan .env.example tanpa credentials asli)
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Credentials, private keys, and auth tokens
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.crt
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+secrets/
+*.secret
+*.secrets
+credentials.json
+*credentials*.json
+service-account*.json
+*.token
+.auth*
+
+# Build outputs and test coverage
+dist/
+build/
+out/
+coverage/
+.nyc_output/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+logs/
+
+# Caches and incremental build info
+.vite/
+.cache/
+.parcel-cache/
+.eslintcache
+*.tsbuildinfo
+
+# Sensitive database dumps and backups (skema ERD resmi di docs/erd/ & migrasi tetap diizinkan)
+*.dump
+*.sql.gz
+*.sql.zip
+*.bak
+*.sqlite
+*.sqlite3
+*.db
+*dump*.sql
+*backup*.sql
+dumps/
+backups/
+!docs/erd/*.sql
+!backend/migrations/*.sql
+
+# OS / Editor temporary files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
