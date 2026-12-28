@@ -7,10 +7,12 @@ import { EventsExplorePage } from './pages/EventsExplorePage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { MyTicketsPage } from './pages/MyTicketsPage';
+import { OrganizerCooperationsPage } from './pages/organizer/OrganizerCooperationsPage';
 import { OrganizerDashboardPage } from './pages/organizer/OrganizerDashboardPage';
 import { OrganizerEventDetailPage } from './pages/organizer/OrganizerEventDetailPage';
 import { OrganizerEventFormPage } from './pages/organizer/OrganizerEventFormPage';
 import { OrganizerEventsPage } from './pages/organizer/OrganizerEventsPage';
+import { OrganizerPermitsPage } from './pages/organizer/OrganizerPermitsPage';
 import { RolePortalShellPage } from './pages/Phase2ShellPages';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -95,11 +97,7 @@ export default function App() {
         path="/penyelenggara/izin"
         element={
           <ProtectedRoute allowedRoles={['penyelenggara']}>
-            <RolePortalShellPage
-              sectionTitle="Pengajuan & Status Izin Event"
-              sectionDescription="Riwayat pengajuan izin event, pelacakan status verifikasi, dan catatan penolakan."
-              phaseTarget="Phase 4"
-            />
+            <OrganizerPermitsPage />
           </ProtectedRoute>
         }
       />
@@ -107,11 +105,7 @@ export default function App() {
         path="/penyelenggara/kerja-sama"
         element={
           <ProtectedRoute allowedRoles={['penyelenggara']}>
-            <RolePortalShellPage
-              sectionTitle="Kerja Sama Penjualan Tiket"
-              sectionDescription="Pengajuan kuota platform penjualan tiket dan monitoring daftar pemesan tiket."
-              phaseTarget="Phase 4"
-            />
+            <OrganizerCooperationsPage />
           </ProtectedRoute>
         }
       />
