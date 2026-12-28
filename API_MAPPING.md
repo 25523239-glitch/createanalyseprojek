@@ -112,3 +112,30 @@ Seluruh endpoint `/api/dashboard/*` saat ini hanya mengizinkan `staf` dan `kepal
    - `ticketService.ts` (`bookTicket`, `listMyTickets`, `getTicketById`)
    - `impactService.ts` (`listImpacts`, `listEventsWithoutImpact`, `createImpact`, `updateImpact`, `deleteImpact`)
    - `dashboardService.ts` (`getEventSummary`, `getTopEvents`, `getAboveAvgStay`, `getUnbookedTourists`, `getOrganizerRanking`, `getExecutiveSummary`)
+
+---
+
+## 4. Pembaruan & Penambahan Endpoint Aktual (Phase 1B, Phase 4, & Phase 5 — Tanpa Perubahan ERD)
+
+Seluruh gap kritis yang tercatat di Bagian 1 telah diselesaikan secara aditif menggunakan skema 6 tabel resmi (`docs/erd/01_skema (1).sql`) tanpa migrasi destruktif:
+
+### 4.1 Endpoint Baru & Diperkaya
+| Metode | Path | Akses | Query / Parameter Tambahan | Ringkasan Kontrak & Perilaku Aktual |
+|---|---|---|---|---|
+| `PATCH` | `/api/auth/me` | Login (semua peran) | `{ nama?, kata_sandi_lama?, kata_sandi_baru? }` | Pembaruan profil & ubah sandi aman (memverifikasi sandi lama). |
+| `GET` | `/api/events` | Publik / Login (`scope=saya\|semua`) | `q`, `lokasi`, `harga` (`gratis\|berbayar`), `status_waktu`, `bisa_dipesan`, `status_izin` (termasuk `draft`), `status_evaluasi` (`belum\|sudah`), `status_kerja_sama` (`belum\|diajukan\|disetujui\|ditolak`), `dari`, `sampai`, `sort`, `limit`, `offset` | Publik hanya menerima event `status_izin = 'disetujui'`. `scope=saya` khusus `penyelenggara` (seluruh event miliknya termasuk draft/ditolak). `scope=semua` khusus `staf` & `kepala` untuk monitoring penuh. Mengembalikan `meta.total` dan indikator `status_izin`, `status_kerja_sama`, `kuota_tiket`, `tiket_terjual`, `sisa_tiket`, `jumlah_dampak`. |
+| `GET` | `/api/events/:id` | Publik / Pemilik / `staf` / `kepala` | — | Event belum disetujui mengembalikan `404` untuk publik/pihak lain, namun dapat diakses pemilik event, `staf`, dan `kepala`. |
+| `POST` | `/api/tiket` | `wisatawan` | Header opsional `Idempotency-Key` + `{ id_event, jumlah (1..20) }` | Transaksi `FOR UPDATE`: wajib event disetujui izin & kerja sama aktif, belum selesai, cukup kuota, mencegah overselling & double-submit, menghasilkan kode `TKT-<10 hex>`. |
+| `GET` | `/api/penyelenggara/ringkasan` | `penyelenggara` | — | Agregat penuh (lintas pagination) milik penyelenggara login: event mendatang/berlangsung/selesai, izin per status, kerja sama, total tiket, nilai pesanan bruto, dan grafik per event. |
+| `GET` | `/api/penyelenggara/tiket` | `penyelenggara` | `id_event?`, `q?`, `dari?`, `sampai?`, `sort?`, `limit`, `offset` | Daftar pemesanan lintas semua event milik penyelenggara login dengan total tiket & nilai bruto aktual. |
+| `GET` | `/api/izin` & `GET /api/kerja-sama` | `penyelenggara`, `staf`, `kepala` | `status?`, `id_event?`, `q?`, `dari?`, `sampai?`, `sort? (terbaru\|terlama)`, `limit`, `offset` | Join nama/email penyelenggara, lokasi, tanggal pelaksanaan, harga tiket, deskripsi event, serta `meta.total`. Penyelenggara dibatasi kepemilikan; `staf` & `kepala` melihat seluruh pengajuan (`kepala` diblokir `403` pada `PATCH .../proses`). |
+| `GET` | `/api/dampak` | `staf`, `kepala` | `id_event?`, `q?`, `dari?`, `sampai?`, `limit`, `offset` | Join `nama_event`, `lokasi`, `tanggal_mulai`, `tanggal_selesai`, `penyelenggara`, `pencatat`, dan `meta.total`. Mutasi (`POST`/`PATCH`/`DELETE`) khusus `staf`; `kepala` diblokir `403`. |
+| `GET` | `/api/dampak/event-tanpa-data` | `staf`, `kepala` | — | Diperkaya info `penyelenggara`, `lokasi`, `tanggal_mulai`, `tanggal_selesai`, `status_izin`, serta flag `sudah_selesai`/`sedang_berlangsung`/`akan_datang` yang diurutkan memprioritaskan event selesai terlebih dahulu. |
+| `GET` | `/api/dashboard/ringkasan-eksekutif` | `staf`, `kepala` | `dari? (YYYY-MM-DD)`, `sampai?`, `id_event?` | Ringkasan KPI terpadu anti-double-counting (subquery agregasi terpisah per domain): `event` (termasuk `total_penyelenggara`, `penyelenggara_aktif`, `sudah_dievaluasi`, `belum_dievaluasi`), `perizinan`, `kerja_sama`, `pemesanan_tiket`, `dampak_pariwisata` (termasuk `total_pengunjung_terbaru_per_event` & `jumlah_event_multi_evaluasi`), `perbandingan_event`, `tren_dampak`, dan `tren_pemesanan`. |
+
+### 4.2 Dokumentasi Metodologi Perhitungan KPI Analitik
+1. **Anti Double-Counting Pengunjung (`total_pengunjung_terbaru_per_event`)**: Karena satu event dapat memiliki lebih dari satu baris pencatatan berkala di `data_dampak` (contoh pada seed: *ARTJOG 2026* memiliki pencatatan tengah acara `150.000` dan pasca acara `390.000`), KPI utama Total Pengunjung mengambil **snapshot pencatatan terbaru (`tanggal_catat` + `id_dampak` tertinggi) per `id_event`** lalu menjumlahkannya lintas event. Nilai akumulasi mentah seluruh baris (`total_pengunjung_tercatat`) tetap disimpan terpisah untuk transparansi audit.
+2. **Pemisahan Pengunjung Evaluasi vs Pemesanan Tiket**: Jumlah tiket dipesan (`SUM(tiket.jumlah)`) tidak pernah dicampur atau dianggap sebagai pengunjung aktual, dan `nilai_pesanan_bruto` (`SUM(tiket.jumlah * tiket.harga_satuan)`) dilabeli secara eksplisit sebagai nilai transaksi bruto sebelum verifikasi pembayaran.
+3. **Nilai Kosong (`NULL`) Tidak Dihitung Nol**: `rata_persepsi_warga_persen` dihitung dengan SQL `AVG(persepsi_warga_persen)` yang mengecualikan `NULL`, serta disertai metrik cakupan `jumlah_survei_persepsi` dibanding `jumlah_laporan_dampak`.
+4. **Indikator Pengeluaran Asli (`pengeluaran_rata_rata`)**: Karena skema ERD hanya mendefinisikan `pengeluaran_rata_rata` dalam satuan Rupiah tanpa pembedaan eksplisit *per hari* vs *per kunjungan*, frontend menampilkan nilai rata-rata asli tanpa mengalikannya dengan `lama_tinggal_hari` dan menyertakan catatan kebutuhan klarifikasi kebijakan.
+5. **Pencegahan Double-Counting JOIN**: Endpoint `/api/dashboard/ringkasan-eksekutif` menghitung agregasi masing-masing tabel (`event`, `izin_event`, `kerja_sama_tiket`, `tiket`, `data_dampak`) secara independen menggunakan subquery teragregasi per `id_event` sebelum digabungkan.

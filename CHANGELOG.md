@@ -4,6 +4,27 @@ Catatan perubahan pengembangan aplikasi full-stack **EventJogja — Sistem Manaj
 
 ---
 
+## [Phase 5] — Portal Staf Dinas & Kepala Dinas Pariwisata (`feat/dinas-pariwisata`)
+
+### Added
+- **Dashboard Staf Dinas Pariwisata (`/staf`)**: KPI operasional dari seluruh data database aktual (total event, total pengajuan izin beserta rincian menunggu/disetujui/ditolak, pengajuan kerja sama tiket, cakupan event dievaluasi vs belum dievaluasi), grafik batang distribusi izin & kerja sama (Recharts), daftar pengajuan terbaru lintas izin & kerja sama, daftar prioritas event yang membutuhkan evaluasi dampak, serta *quick action* Verifikasi Izin dan Input Data Dampak.
+- **Navigasi Sidebar Staf & Kepala Dinas**: Menu lengkap sesuai peran (*Dashboard*, *Manajemen Perizinan*, *Kerja Sama Tiket*, *Monitoring Event*, *Data Dampak Pariwisata*, *Event Belum Dievaluasi*, *Laporan*, *Profil Saya*, *Logout* untuk Staf; serta *Dashboard Eksekutif*, *Statistik Event*, *Monitoring Perizinan*, *Monitoring Kerja Sama Tiket*, *Analisis Dampak Pariwisata*, *Peringkat Penyelenggara*, *Laporan dan Rekapitulasi*, *Profil Saya*, *Logout* untuk Kepala Dinas) dengan *active state*, *collapsible sidebar*, *mobile drawer*, dan *breadcrumb*.
+- **Manajemen Perizinan Event (`/staf/izin` & mode Read-Only `/kepala-dinas/perizinan`)**: Pencarian nama event/penyelenggara/lokasi, filter status & rentang tanggal pengajuan, sorting terbaru/terlama, pagination, detail pengajuan lengkap, persetujuan dengan dialog konfirmasi + catatan opsional, dan penolakan 2 tahap dengan alasan wajib.
+- **Verifikasi Kerja Sama Tiket (`/staf/kerja-sama` & mode Read-Only `/kepala-dinas/kerja-sama`)**: Daftar & detail pengajuan kerja sama tiket, filter status & pencarian, pagination, serta persetujuan/penolakan dengan dialog konfirmasi sesuai kontrak backend tanpa kolom catatan fiktif.
+- **Monitoring Event Internal (`/staf/events` & mode Read-Only `/kepala-dinas/event`)**: Menggunakan `GET /api/events?scope=semua` agar event belum berizin tetap terlihat oleh Dinas Pariwisata; dilengkapi filter status waktu (mendatang/berlangsung/selesai), status izin, dan status evaluasi dampak, plus modal detail event beserta daftar pemesan terbaru.
+- **CRUD Data Dampak Pariwisata (`/staf/dampak`) & Event Belum Dievaluasi (`/staf/belum-dievaluasi`)**: Formulir input & edit data dampak (`ImpactFormModal`) dengan pratinjau format Rupiah, validasi non-negatif & persepsi opsional 0–100%, modal detail dampak dengan rincian pencatat & sumber data, dialog konfirmasi hapus yang menampilkan nama event & tanggal pencatatan, serta antrean `/dampak/event-tanpa-data` yang memprioritaskan event selesai dengan auto-refresh setelah penyimpanan.
+- **Dashboard Eksekutif Read-Only (`/kepala-dinas`), Analisis Dampak (`/kepala-dinas/dampak`), & Peringkat Penyelenggara (`/kepala-dinas/peringkat`)**: 10 KPI aktual, visualisasi lengkap Recharts (Bar Chart pengunjung, tiket dipesan, pengeluaran rata-rata; Line Chart tren dampak & tren pemesanan tiket; Donut Chart distribusi izin, kerja sama, dan cakupan evaluasi; tabel ranking Q4/Q5/Q6/Q7/Q9), catatan transparansi metodologi KPI (anti double-counting snapshot terbaru per event, data kosong tidak dihitung nol, pemisahan tiket vs pengunjung & nilai bruto vs pembayaran terverifikasi, indikator asli `pengeluaran_rata_rata` tanpa dikalikan lama tinggal), serta penegakan akses Read-Only di frontend & backend (`403`).
+- **Laporan & Rekapitulasi Terpadu (`/staf/laporan` & `/kepala-dinas/rekap`)**: Rekapitulasi 5 domain (event, perizinan, kerja sama tiket, pemesanan tiket, dampak pariwisata) dengan filter periode & event, 4 tab tabel, detail modal event, tampilan siap cetak browser (`window.print()`), dan ekspor CSV aman RFC-4180 ber-BOM UTF-8 dengan mitigasi *CSV formula injection* (`frontend/src/utils/csv.ts`) tanpa tombol PDF/Excel palsu.
+- **Pengujian Otomatis & E2E 4 Role**: Total **45/45** tes backend (`backend/test/api.test.js`), **21/21** tes frontend (`frontend/src/test/dinas.test.tsx`), dan **31/31** skenario E2E Chrome 4-role + responsif (`375px`, `768px`, `1366px`, `1920px`) + regresi Phase 2–4 pada database terisolasi.
+
+### Changed
+- Memperkaya secara aditif (tanpa mengubah ERD terlindungi): `GET /api/izin` & `GET /api/kerja-sama` (join penyelenggara/lokasi/tanggal + filter `q`, `dari`, `sampai`, `sort`, `meta.total`), `GET /api/events?scope=semua` (filter `status_evaluasi`, `status_kerja_sama`), `GET /api/dampak` & `GET /api/dampak/event-tanpa-data` (info lengkap penyelenggara/jadwal & urutan prioritas event selesai), serta `GET /api/dashboard/ringkasan-eksekutif` (`total_penyelenggara`, `total_pengunjung_terbaru_per_event`, `jumlah_event_multi_evaluasi`, `tren_pemesanan`, dan rincian `perbandingan_event`).
+
+### Fixed
+- Memperbaiki *horizontal overflow* pada viewport mobile `375px` di halaman dashboard (`415/375` → `375/375`) dengan menambahkan `min-w-0` pada item CSS Grid pembungkus grafik/tabel serta pemformatan responsif `StatCard` dan label sumbu Y Rupiah ringkas (`Rp X jt` / `Rp X rb`).
+
+---
+
 ## [Phase 4] — Portal Penyelenggara Event (`feat/penyelenggara`)
 
 ### Added

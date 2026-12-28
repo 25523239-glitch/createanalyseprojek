@@ -19,7 +19,7 @@ Keterangan status: `[x]` Selesai · `[ ]` Belum dikerjakan · `[-]` Ditunda / Ba
 - [x] Perbaiki filter publik `GET /api/events` & `GET /api/events/:id` (hanya event berizin `disetujui` + info kuota/status).
 - [x] Perbaiki transaksi `POST /api/tiket` (cek kerja sama disetujui, cek sisa kuota `FOR UPDATE`, anti double-submit).
 - [x] Tambah `PATCH /api/auth/me` (edit profil), rate limiter auth/tiket, dan perluasan filter/statistik dashboard & penyelenggara.
-- [x] Tambah unit/integration test untuk seluruh perbaikan backend dan pastikan `npm test` lulus (39/39 lulus).
+- [x] Tambah unit/integration test untuk seluruh perbaikan backend dan pastikan `npm test` lulus (45/45 lulus per Phase 5).
 
 ## Phase 2 — Core Frontend & Design System
 - [x] Inisialisasi folder `frontend/` (React 19 + Vite + TypeScript + Tailwind CSS + ESLint).
@@ -49,13 +49,13 @@ Keterangan status: `[x]` Selesai · `[ ]` Belum dikerjakan · `[-]` Ditunda / Ba
 - [x] Monitoring data pemesan tiket per event & lintas event milik sendiri (`GET /api/events/:id/tiket`, `GET /api/penyelenggara/tiket`, `GET /api/tiket/:id`) dengan pencarian, filter tanggal, sorting, pagination, detail modal, tanpa klaim status pembayaran palsu, serta Profil Penyelenggara & Logout.
 
 ## Phase 5 — Fitur Staf & Kepala Dinas Pariwisata
-- [ ] Dashboard Staf Dinas.
-- [ ] Verifikasi pengajuan izin event (Setujui / Tolak dengan catatan wajib).
-- [ ] Verifikasi pengajuan kerja sama tiket.
-- [ ] Monitoring event (pencarian, filter, pagination).
-- [ ] Daftar event butuh evaluasi (`/dampak/event-tanpa-data`), form input, edit, hapus, dan riwayat data dampak.
-- [ ] Dashboard Eksekutif Kepala Dinas (ringkasan event, pengunjung, perizinan, pemesanan tiket).
-- [ ] Visualisasi Dampak Pariwisata (tren pengunjung, lama tinggal, pengeluaran, persepsi masyarakat, perbandingan antar-event, peringkat penyelenggara, filter periode, rekapitulasi, detail laporan).
+- [x] Dashboard Staf Dinas (`/staf`: KPI aktual mencakup seluruh data, strip status rinci, grafik distribusi izin & kerja sama, daftar pengajuan terbaru, prioritas event belum dievaluasi, quick action verifikasi izin & input data dampak).
+- [x] Verifikasi pengajuan izin event (`/staf/izin`: search, filter status & tanggal pengajuan, sorting, pagination, detail modal, persetujuan dengan konfirmasi + catatan opsional, penolakan 2 tahap dengan alasan wajib).
+- [x] Verifikasi pengajuan kerja sama tiket (`/staf/kerja-sama`: daftar, detail, persetujuan & penolakan dengan dialog konfirmasi sesuai kontrak backend tanpa field catatan fiktif, filter status, pencarian, pagination).
+- [x] Monitoring event internal (`/staf/events` & `/kepala-dinas/event`: akses `scope=semua`, filter waktu mendatang/berlangsung/selesai, filter status izin, filter evaluasi dampak, pencarian, sorting, pagination, modal detail event + pemesan).
+- [x] Daftar event butuh evaluasi (`/staf/belum-dievaluasi` berbasis `GET /api/dampak/event-tanpa-data` prioritas event selesai + auto-refresh) serta CRUD lengkap data dampak (`/staf/dampak`: tambah, lihat detail, edit, hapus dengan validasi Rupiah, nilai non-negatif, persepsi 0–100 opsional, dan dialog konfirmasi).
+- [x] Dashboard Eksekutif Kepala Dinas Read-Only (`/kepala-dinas`: 10 KPI aktual termasuk anti-double-counting pengunjung terbaru per event, filter periode & event, Bar/Line/Donut charts Recharts, peringkat Q4/Q5/Q6/Q7/Q9, catatan transparansi metodologi KPI, penegakan read-only frontend & backend `403`).
+- [x] Visualisasi Dampak Pariwisata (`/kepala-dinas/dampak`), Peringkat Penyelenggara (`/kepala-dinas/peringkat`), Monitoring Read-Only Perizinan & Kerja Sama (`/kepala-dinas/perizinan`, `/kepala-dinas/kerja-sama`), serta Laporan & Rekapitulasi terpadu siap cetak & ekspor CSV aman (`/staf/laporan`, `/kepala-dinas/rekap`).
 
 ## Phase 6 — Improvement (UX, Aksesibilitas, Keamanan)
 - [ ] Uji & perbaiki layout responsif (Mobile 360px, Tablet 768px, Desktop 1280px+).
