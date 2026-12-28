@@ -7,6 +7,7 @@ interface AuthContextValue {
   user: User | null;
   loading: boolean;
   sessionExpired: boolean;
+  justLoggedOut: boolean;
   clearSessionExpired: () => void;
   login: (email: string, kataSandi: string) => Promise<User>;
   register: (payload: {
@@ -26,6 +27,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState<boolean>(Boolean(getStoredToken()));
   const [sessionExpired, setSessionExpired] = useState(false);
+  const [justLoggedOut, setJustLoggedOut] = useState(false);
 
   const loadCurrentUser = useCallback(async () => {
     const token = getStoredToken();
@@ -56,11 +58,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return unsub;
   }, [loadCurrentUser]);
 
+  useEffect(() => {
+    if (!justLoggedOut) return;
+    const timer = window.setTimeout(() => setJustLoggedOut(false), 200);
+    return () => window.clearTimeout(timer);
+  }, [justLoggedOut]);
+
   const login = useCallback(async (email: string, kataSandi: string) => {
     const res = await authService.login(email, kataSandi);
     setStoredToken(res.data.token);
     setUser(res.data.pengguna);
     setSessionExpired(false);
+    setJustLoggedOut(false);
     return res.data.pengguna;
   }, []);
 
@@ -70,6 +79,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setStoredToken(res.data.token);
       setUser(res.data.pengguna);
       setSessionExpired(false);
+      setJustLoggedOut(false);
       return res.data.pengguna;
     },
     [],
@@ -77,6 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(() => {
     setStoredToken(null);
+    setJustLoggedOut(true);
     setUser(null);
     setSessionExpired(false);
   }, []);
@@ -89,6 +100,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         loading,
         sessionExpired,
+        justLoggedOut,
         clearSessionExpired,
         login,
         register,

@@ -13,18 +13,18 @@ export function PublicNavbar() {
     user && user.peran !== 'wisatawan' ? getHomePathForRole(user.peran) : '/login?tab=portal';
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `rounded-full px-4 py-1.5 text-sm font-medium transition-colors whitespace-nowrap ${
+    `rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap lg:px-4 lg:text-sm ${
       isActive ? 'bg-[#FFFFFF] text-[#16261F] shadow-xs font-semibold' : 'text-[#585E69] hover:text-[#16261F]'
     }`;
 
   return (
     <header className="sticky top-0 z-40 px-4 pt-3 pb-2">
-      <div className="mx-auto flex max-w-[1152px] items-center justify-between gap-3 rounded-full border border-[#E1E7DF] bg-[#FAF7F2]/95 px-3 py-2 shadow-[0_6px_20px_rgba(22,38,31,0.06)] backdrop-blur-md">
-        <Link to="/" className="flex items-center gap-2.5 pl-1 pr-2">
+      <div className="mx-auto flex max-w-[1152px] items-center justify-between gap-2 rounded-full border border-[#E1E7DF] bg-[#FAF7F2]/95 px-3 py-2 shadow-[0_6px_20px_rgba(22,38,31,0.06)] backdrop-blur-md lg:gap-3">
+        <Link to="/" className="flex shrink-0 items-center gap-2 pl-1 pr-1 lg:gap-2.5 lg:pr-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#16261F] text-sm font-bold text-[#F7F8FB]">
             J
           </span>
-          <span className="text-base font-bold tracking-tight text-[#12161F]">EventJogja</span>
+          <span className="text-sm font-bold tracking-tight text-[#12161F] lg:text-base">EventJogja</span>
         </Link>
 
         {/* Pill Navigation Desktop */}
@@ -58,19 +58,21 @@ export function PublicNavbar() {
               )}
               <Link
                 to="/profil"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#16261F] px-3.5 py-2 text-xs font-semibold text-[#F7F8FB] hover:bg-[#2D5241]"
+                className="inline-flex max-w-[130px] items-center gap-1.5 rounded-full bg-[#16261F] px-3 py-2 text-xs font-semibold text-[#F7F8FB] hover:bg-[#2D5241] lg:max-w-none lg:px-3.5"
                 title={`Masuk sebagai ${user.nama}`}
               >
-                <UserIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{user.peran === 'wisatawan' ? user.nama.split(' ')[0] : getRoleLabel(user.peran)}</span>
+                <UserIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">
+                  {user.peran === 'wisatawan' ? user.nama.split(' ')[0] : getRoleLabel(user.peran)}
+                </span>
               </Link>
               <button
                 type="button"
                 onClick={() => {
                   logout();
-                  navigate('/');
+                  navigate('/', { replace: true });
                 }}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#D06219] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#B25010]"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#D06219] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#B25010] lg:px-3.5"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 Keluar
@@ -156,7 +158,7 @@ export function PublicNavbar() {
                   onClick={() => {
                     logout();
                     setMobileOpen(false);
-                    navigate('/');
+                    navigate('/', { replace: true });
                   }}
                   className="rounded-xl bg-[#D06219] px-3 py-2 text-center text-sm font-semibold text-white"
                 >

@@ -244,8 +244,8 @@ export function OrganizerEventsPage() {
           aria-label="Filter dan Pencarian Event Saya"
           className="rounded-[20px] border border-[#E1E7DF] bg-white p-4 shadow-xs sm:p-5"
         >
-          <div className="grid gap-3 md:grid-cols-12">
-            <div className="md:col-span-5">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12">
+            <div className="sm:col-span-2 lg:col-span-4">
               <SearchBar
                 value={q}
                 onChange={(val) => {
@@ -257,7 +257,7 @@ export function OrganizerEventsPage() {
               />
             </div>
 
-            <div className="md:col-span-3">
+            <div className="lg:col-span-3">
               <select
                 aria-label="Filter status izin"
                 value={statusIzin}
@@ -275,7 +275,7 @@ export function OrganizerEventsPage() {
               </select>
             </div>
 
-            <div className="md:col-span-2">
+            <div className="lg:col-span-2">
               <select
                 aria-label="Filter status waktu"
                 value={statusWaktu}
@@ -285,14 +285,14 @@ export function OrganizerEventsPage() {
                 }}
                 className="w-full rounded-[10px] border border-[#EAE0D3] bg-white px-3 py-2.5 text-sm text-[#16261F] focus:border-[#2D5241] focus:outline-none"
               >
-                <option value="">Semua Waktu</option>
+                <option value="">Waktu: Semua</option>
                 <option value="akan_datang">Akan Datang</option>
                 <option value="berlangsung">Berlangsung</option>
                 <option value="selesai">Selesai</option>
               </select>
             </div>
 
-            <div className="md:col-span-2">
+            <div className="sm:col-span-2 lg:col-span-3">
               <select
                 aria-label="Urutkan event"
                 value={sort}

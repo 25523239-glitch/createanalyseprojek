@@ -119,10 +119,10 @@ export function DashboardLayout({
     }`;
 
   function handleLogout() {
-    logout();
     setSidebarOpen(false);
+    logout();
     showToast({ title: 'Berhasil keluar', message: 'Anda telah keluar dari portal EventJogja.', variant: 'info' });
-    navigate('/');
+    navigate('/', { replace: true });
   }
 
   return (

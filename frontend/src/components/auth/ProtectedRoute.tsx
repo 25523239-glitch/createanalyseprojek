@@ -12,7 +12,7 @@ export function ProtectedRoute({
   allowedRoles?: UserRole[];
   children: React.ReactNode;
 }) {
-  const { user, loading } = useAuth();
+  const { user, loading, justLoggedOut } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -25,6 +25,9 @@ export function ProtectedRoute({
   }
 
   if (!user) {
+    if (justLoggedOut) {
+      return <Navigate to="/" replace />;
+    }
     const redirect = encodeURIComponent(location.pathname + location.search);
     return <Navigate to={`/login?redirect=${redirect}`} replace />;
   }
