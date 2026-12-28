@@ -13,20 +13,22 @@ Keterangan status: `[x]` Selesai · `[ ]` Belum dikerjakan · `[-]` Ditunda / Ba
 - [ ] Review & persetujuan pemilik proyek atas konflik desain/backend dan proposal migrasi database.
 
 ## Phase 1B — Stabilisasi Backend & Lingkungan Database
-- [ ] Konfigurasi `backend/.env` lokal (tanpa commit kredensial) dan nyalakan MySQL `127.0.0.1:3306`.
-- [ ] Jalankan `npm run db:init` & `npm run db:dev-passwords` serta verifikasi skema 6 tabel.
-- [ ] Implementasi migrasi aditif di `backend/migrations/` (hanya jika disetujui pemilik).
-- [ ] Perbaiki filter publik `GET /api/events` & `GET /api/events/:id` (hanya event berizin `disetujui` + info kuota/status).
-- [ ] Perbaiki transaksi `POST /api/tiket` (cek kerja sama disetujui, cek sisa kuota `FOR UPDATE`, anti double-submit).
-- [ ] Tambah `PATCH /api/auth/me` (edit profil), rate limiter auth/tiket, dan perluasan filter/statistik dashboard & penyelenggara.
-- [ ] Tambah unit/integration test untuk seluruh perbaikan backend dan pastikan `npm test` lulus.
+- [x] Konfigurasi `backend/.env` lokal (tanpa commit kredensial) dan nyalakan MariaDB/MySQL `127.0.0.1:3306`.
+- [x] Jalankan `npm run db:init` & `npm run db:dev-passwords` pada `event_wisata_app` serta verifikasi skema 6 tabel.
+- [ ] Implementasi migrasi aditif di `backend/migrations/` (menunggu persetujuan pemilik proyek).
+- [x] Perbaiki filter publik `GET /api/events` & `GET /api/events/:id` (hanya event berizin `disetujui` + info kuota/status).
+- [x] Perbaiki transaksi `POST /api/tiket` (cek kerja sama disetujui, cek sisa kuota `FOR UPDATE`, anti double-submit).
+- [x] Tambah `PATCH /api/auth/me` (edit profil), rate limiter auth/tiket, dan perluasan filter/statistik dashboard & penyelenggara.
+- [x] Tambah unit/integration test untuk seluruh perbaikan backend dan pastikan `npm test` lulus (39/39 lulus).
 
 ## Phase 2 — Core Frontend & Design System
-- [ ] Inisialisasi folder `frontend/` (React + Vite + TypeScript + Tailwind CSS).
-- [ ] Implementasi token warna, tipografi (`Cormorant Garamond`, `Pochaevsk`, `Plus Jakarta Sans`, `JetBrains Mono`), dan tema Figma di CSS/Tailwind.
-- [ ] Bangun komponen UI reusable (`Button`, `Input`, `Select`, `DatePicker`, `Modal`, `ConfirmDialog`, `Toast`, `StatusBadge`, `Pagination`, `SearchBar`, `FilterBar`, `Breadcrumb`, `StatCard`, `EventCard`, `DataTable`, `Skeleton`, `EmptyState`, `ErrorState`).
-- [ ] Bangun `apiClient` terpusat, `AuthContext`, `ProtectedRoute`, `RoleRoute`, serta penanganan 401/403/network error.
-- [ ] Bangun `PublicLayout` (Navbar + Footer) dan `DashboardLayout` (Navigasi role + mobile drawer).
+- [x] Inisialisasi folder `frontend/` (React 19 + Vite + TypeScript + Tailwind CSS + ESLint).
+- [x] Implementasi token warna, tipografi (`Cormorant Garamond`, `Pochaevsk`, `Oleo Script Swash Caps`, `Plus Jakarta Sans`, `JetBrains Mono`), aset gambar Figma, dan tema di CSS/Tailwind.
+- [x] Bangun komponen UI reusable (`Button`, `InputField`, `TextareaField`, `SelectField`, `DatePickerField`, `Modal`, `ConfirmDialog`, `Toast`, `StatusBadge`, `ApprovalBadge`, `LifecycleBadge`, `Pagination`, `SearchBar`, `FilterBar`, `Dropdown`, `Breadcrumb`, `Tooltip`, `StatCard`, `EventCard`, `DataTable`, `Skeleton`, `EmptyState`, `ErrorState`, `StateAlert`, `ForbiddenView`, `NotFoundView`).
+- [x] Bangun `apiClient` terpusat, domain service layer (`authService`, `eventService`, `approvalService`, `ticketService`, `impactService`, `dashboardService`), `AuthContext`, `ProtectedRoute`, serta penanganan 401/403/network error.
+- [x] Bangun `PublicLayout` (Navbar + mobile drawer + Footer), `DashboardLayout` (Banner portal + Sidebar role + mobile drawer), halaman `LoginPage`, `RegisterPage`, `ProfilePage`, dan gateway rute Phase 2 (`HomeShellPage`, `EventsExploreShellPage`, `RolePortalShellPage`).
+- [x] Verifikasi `typecheck`, `lint`, `build`, unit/component tests (7/7 lulus), serta uji live API login/register/profile/RBAC terhadap MariaDB lokal.
+- [ ] Verifikasi visual interaktif melalui Chrome DevTools MCP (terkendala timeout koneksi remote debugging Chrome pada sesi ini; server dev siap dibuka manual di browser).
 
 ## Phase 3 — Fitur Wisatawan
 - [ ] Homepage publik terhubung API aktual.
@@ -35,7 +37,7 @@ Keterangan status: `[x]` Selesai · `[ ]` Belum dikerjakan · `[-]` Ditunda / Ba
 - [ ] Halaman Detail Event & info penyelenggara + validasi kelayakan pemesanan.
 - [ ] Alur pemesanan tiket (Checkout, ringkasan, konfirmasi, pencegahan double submit, status pembayaran transparan).
 - [ ] E-Ticket dengan kode tiket unik, Riwayat Pemesanan, dan Detail Pemesanan.
-- [ ] Halaman Login, Registrasi, Profil Pengguna, Edit Profil, dan Logout.
+- [x] Halaman Login, Registrasi, Profil Pengguna, Edit Profil, dan Logout (selesai di Phase 2).
 
 ## Phase 4 — Fitur Penyelenggara Event
 - [ ] Dashboard Penyelenggara (ringkasan jumlah event, pemesanan tiket, statistik event).
