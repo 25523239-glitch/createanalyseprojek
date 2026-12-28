@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  cacheDir: 'node_modules/.vite',
   test: {
     environment: 'jsdom',
     globals: true,
