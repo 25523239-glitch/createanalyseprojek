@@ -35,6 +35,10 @@ export const approvalService = {
     return apiRequest<ApiResponse<KerjaSamaItem[]>>('/kerja-sama', { query: filters });
   },
 
+  getCooperation(id: number) {
+    return apiRequest<ApiResponse<KerjaSamaItem>>(`/kerja-sama/${id}`);
+  },
+
   processCooperation(id: number, payload: { status: 'disetujui' | 'ditolak' }) {
     return apiRequest<ApiResponse<KerjaSamaItem>>(`/kerja-sama/${id}/proses`, {
       method: 'PATCH',

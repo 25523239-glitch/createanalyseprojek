@@ -78,11 +78,16 @@ function buatRouterPersetujuan(cfg) {
       where.push('t.id_event = ?');
       params.push(id_event);
     }
+    const [countRow] = await db.query(
+      `SELECT COUNT(*) AS total FROM ${table} t JOIN event e ON t.id_event = e.id_event WHERE ${where.join(' AND ')}`,
+      params,
+    );
     const data = await db.query(
-      `${SELECT} WHERE ${where.join(' AND ')} ORDER BY t.tanggal_pengajuan, t.${pk} LIMIT ? OFFSET ?`,
+      `${SELECT} WHERE ${where.join(' AND ')} ORDER BY t.tanggal_pengajuan DESC, t.${pk} DESC LIMIT ? OFFSET ?`,
       [...params, limit, offset],
     );
-    res.json({ data, meta: { limit, offset, jumlah: data.length } });
+    const total = Number(countRow?.total ?? data.length);
+    res.json({ data, meta: { limit, offset, jumlah: data.length, total } });
   });
 
   router.get(`/${basePath}/:id`, ...wajibLogin, validate({ params: idParam }), async (req, res) => {

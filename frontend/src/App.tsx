@@ -7,6 +7,7 @@ import { EventsExplorePage } from './pages/EventsExplorePage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { MyTicketsPage } from './pages/MyTicketsPage';
+import { OrganizerDashboardPage } from './pages/organizer/OrganizerDashboardPage';
 import { RolePortalShellPage } from './pages/Phase2ShellPages';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -51,9 +52,29 @@ export default function App() {
         path="/penyelenggara"
         element={
           <ProtectedRoute allowedRoles={['penyelenggara']}>
+            <OrganizerDashboardPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/penyelenggara/event"
+        element={
+          <ProtectedRoute allowedRoles={['penyelenggara']}>
             <RolePortalShellPage
-              sectionTitle="Dashboard Penyelenggara Event"
-              sectionDescription="Ringkasan jumlah event, pemesanan tiket, dan statistik event milik Anda."
+              sectionTitle="Event Saya"
+              sectionDescription="Daftar seluruh event milik Anda beserta status perizinan dan kerja sama tiket."
+              phaseTarget="Phase 4"
+            />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/penyelenggara/pemesan"
+        element={
+          <ProtectedRoute allowedRoles={['penyelenggara']}>
+            <RolePortalShellPage
+              sectionTitle="Data Pemesan Tiket"
+              sectionDescription="Pantau daftar pemesan tiket pada seluruh event milik Anda."
               phaseTarget="Phase 4"
             />
           </ProtectedRoute>

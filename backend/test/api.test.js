@@ -495,3 +495,26 @@ test('rate limiter mengembalikan 429 saat batas percobaan terlampaui', async () 
   assert.equal(last.status, 429);
   assert.equal(last.body.error.kode, 'TERLALU_BANYAK_PERMINTAAN');
 });
+
+test('daftar event scope saya mendukung filter status_izin=draft', async () => {
+  stubQuery(() => []);
+  const res = await request(app).get('/api/events?scope=saya&status_izin=draft').set('Authorization', T.penyelenggara);
+  assert.equal(res.status, 200);
+  assert.match(panggilan.at(-1).sql, /NOT EXISTS \(SELECT 1 FROM izin_event/);
+  assert.equal(panggilan.at(-1).params[0], 2);
+});
+
+test('GET /events/:id/tiket membatasi kepemilikan penyelenggara & GET /penyelenggara/tiket terfilter pemilik', async () => {
+  stubQuery(() => [{ id_event: 1, id_penyelenggara: 3, status_izin: 'disetujui' }]);
+  assert.equal((await request(app).get('/api/events/1/tiket').set('Authorization', T.penyelenggara)).status, 403);
+
+  stubQuery(() => []);
+  assert.equal((await request(app).get('/api/penyelenggara/tiket').set('Authorization', T.wisatawan)).status, 403);
+  const res = await request(app)
+    .get('/api/penyelenggara/tiket?q=Andi&dari=2026-06-01&sort=total_desc')
+    .set('Authorization', T.penyelenggara);
+  assert.equal(res.status, 200);
+  assert.match(panggilan.at(-1).sql, /WHERE e\.id_penyelenggara = \?/);
+  assert.equal(panggilan.at(-1).params[0], 2);
+  assert.equal(panggilan.at(-1).params[1], '%Andi%');
+});

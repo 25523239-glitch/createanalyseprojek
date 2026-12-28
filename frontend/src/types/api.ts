@@ -28,6 +28,8 @@ export interface ApiMeta {
   offset: number;
   jumlah: number;
   total?: number;
+  total_tiket?: number;
+  nilai_pesanan?: number;
 }
 
 export interface ApiResponse<T> {
@@ -122,6 +124,11 @@ export interface TiketItem {
 export interface PemesanTiketItem {
   id_tiket: number;
   kode_tiket: string;
+  id_event?: number;
+  nama_event?: string;
+  lokasi?: string;
+  tanggal_mulai?: string;
+  tanggal_selesai?: string;
   jumlah: number;
   harga_satuan: number;
   total: number;
@@ -148,10 +155,21 @@ export interface DataDampakItem {
 export interface OrganizerSummary {
   ringkasan: {
     total_event: number;
+    event_mendatang?: number;
+    event_berlangsung?: number;
+    event_selesai?: number;
     event_disetujui: number;
     event_diajukan: number;
     event_ditolak: number;
     event_draft: number;
+    total_pengajuan_izin?: number;
+    izin_disetujui?: number;
+    izin_diajukan?: number;
+    izin_ditolak?: number;
+    total_kerja_sama?: number;
+    kerja_sama_disetujui?: number;
+    kerja_sama_diajukan?: number;
+    kerja_sama_ditolak?: number;
     total_tiket_terjual: number;
     total_pesanan: number;
     nilai_pesanan_total: number;
@@ -171,6 +189,10 @@ export interface OrganizerSummary {
     nilai_pesanan: number;
     jumlah_pesanan: number;
     jumlah_dampak: number;
+    masih_berlaku?: boolean;
+    sedang_berlangsung?: boolean;
+    akan_datang?: boolean;
+    status_siklus?: EventLifecycleStatus;
   }>;
 }
 

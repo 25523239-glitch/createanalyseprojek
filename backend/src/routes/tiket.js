@@ -6,7 +6,7 @@ const { notFound, forbidden, conflict } = require('../utils/errors');
 const { authenticate, authorize } = require('../middleware/auth');
 const { validate } = require('../middleware/validate');
 const { createRateLimiter } = require('../middleware/rateLimit');
-const { idParam, paginasi } = require('../validation');
+const { idParam, paginasi, tanggal } = require('../validation');
 const { ambilEvent, pastikanPemilik } = require('./events');
 
 const router = express.Router();
@@ -137,26 +137,141 @@ router.get('/tiket/:id', authenticate, validate({ params: idParam }), async (req
   res.json({ data: tiket });
 });
 
+const daftarPemesanQuery = z.object({
+  q: z.string().trim().max(100).optional(),
+  dari: tanggal.optional(),
+  sampai: tanggal.optional(),
+  sort: z.enum(['tanggal_desc', 'tanggal_asc', 'jumlah_desc', 'total_desc']).default('tanggal_desc'),
+  ...paginasi,
+});
+
+const ORDER_MAP_PEMESAN = {
+  tanggal_desc: 't.tanggal_pesan DESC, t.id_tiket DESC',
+  tanggal_asc: 't.tanggal_pesan ASC, t.id_tiket ASC',
+  jumlah_desc: 't.jumlah DESC, t.tanggal_pesan DESC',
+  total_desc: 'total DESC, t.tanggal_pesan DESC',
+};
+
+function bangunFilterPemesan({ q, dari, sampai }) {
+  const where = [];
+  const params = [];
+  if (q) {
+    where.push('(p.nama LIKE ? OR p.email LIKE ? OR t.kode_tiket LIKE ? OR e.nama_event LIKE ?)');
+    params.push(`%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`);
+  }
+  if (dari) {
+    where.push('DATE(t.tanggal_pesan) >= ?');
+    params.push(dari);
+  }
+  if (sampai) {
+    where.push('DATE(t.tanggal_pesan) <= ?');
+    params.push(sampai);
+  }
+  return { where, params };
+}
+
+// Riwayat pemesan lintas semua event milik penyelenggara yang sedang login.
+router.get(
+  '/penyelenggara/tiket',
+  authenticate,
+  authorize('penyelenggara'),
+  validate({ query: daftarPemesanQuery.extend({ id_event: z.coerce.number().int().positive().optional() }) }),
+  async (req, res) => {
+    const { id_event, q, dari, sampai, sort, limit, offset } = req.valid.query;
+    const baseWhere = ['e.id_penyelenggara = ?'];
+    const baseParams = [req.user.id];
+    if (id_event) {
+      baseWhere.push('t.id_event = ?');
+      baseParams.push(id_event);
+    }
+    const extra = bangunFilterPemesan({ q, dari, sampai });
+    const whereSql = [...baseWhere, ...extra.where].join(' AND ');
+    const params = [...baseParams, ...extra.params];
+
+    const [summaryRow] = await db.query(
+      `SELECT COUNT(*) AS total,
+              COALESCE(SUM(t.jumlah), 0) AS total_tiket,
+              COALESCE(SUM(t.jumlah * t.harga_satuan), 0) AS nilai_pesanan
+       FROM tiket t
+       JOIN event e ON t.id_event = e.id_event
+       JOIN pengguna p ON t.id_pemesan = p.id_pengguna
+       WHERE ${whereSql}`,
+      params,
+    );
+
+    const data = await db.query(
+      `SELECT t.id_tiket, t.kode_tiket, t.id_event, e.nama_event, e.lokasi, e.tanggal_mulai, e.tanggal_selesai,
+              t.jumlah, t.harga_satuan, t.jumlah * t.harga_satuan AS total, t.tanggal_pesan,
+              p.id_pengguna AS id_pemesan, p.nama AS nama_pemesan, p.email AS email_pemesan
+       FROM tiket t
+       JOIN event e ON t.id_event = e.id_event
+       JOIN pengguna p ON t.id_pemesan = p.id_pengguna
+       WHERE ${whereSql}
+       ORDER BY ${ORDER_MAP_PEMESAN[sort]} LIMIT ? OFFSET ?`,
+      [...params, limit, offset],
+    );
+
+    res.json({
+      data,
+      meta: {
+        limit,
+        offset,
+        jumlah: data.length,
+        total: Number(summaryRow?.total ?? data.length),
+        total_tiket: Number(summaryRow?.total_tiket ?? 0),
+        nilai_pesanan: Number(summaryRow?.nilai_pesanan ?? 0),
+      },
+    });
+  },
+);
+
 // Riwayat pemesan per event (Q8, diperumum untuk semua event).
 router.get(
   '/events/:id/tiket',
   authenticate,
   authorize('penyelenggara', 'staf', 'kepala'),
-  validate({ params: idParam, query: z.object(paginasi) }),
+  validate({ params: idParam, query: daftarPemesanQuery }),
   async (req, res) => {
     const event = await ambilEvent(req.valid.params.id);
     if (req.user.peran === 'penyelenggara') pastikanPemilik(event, req.user);
-    const { limit, offset } = req.valid.query;
+    const { q, dari, sampai, sort, limit, offset } = req.valid.query;
+    const extra = bangunFilterPemesan({ q, dari, sampai });
+    const whereSql = ['t.id_event = ?', ...extra.where].join(' AND ');
+    const params = [event.id_event, ...extra.params];
+
+    const [summaryRow] = await db.query(
+      `SELECT COUNT(*) AS total,
+              COALESCE(SUM(t.jumlah), 0) AS total_tiket,
+              COALESCE(SUM(t.jumlah * t.harga_satuan), 0) AS nilai_pesanan
+       FROM tiket t
+       JOIN event e ON t.id_event = e.id_event
+       JOIN pengguna p ON t.id_pemesan = p.id_pengguna
+       WHERE ${whereSql}`,
+      params,
+    );
+
     const data = await db.query(
-      `SELECT t.id_tiket, t.kode_tiket, t.jumlah, t.harga_satuan, t.jumlah * t.harga_satuan AS total, t.tanggal_pesan,
+      `SELECT t.id_tiket, t.kode_tiket, t.id_event, e.nama_event, e.lokasi, e.tanggal_mulai, e.tanggal_selesai,
+              t.jumlah, t.harga_satuan, t.jumlah * t.harga_satuan AS total, t.tanggal_pesan,
               p.id_pengguna AS id_pemesan, p.nama AS nama_pemesan, p.email AS email_pemesan
        FROM tiket t
+       JOIN event e ON t.id_event = e.id_event
        JOIN pengguna p ON t.id_pemesan = p.id_pengguna
-       WHERE t.id_event = ?
-       ORDER BY t.tanggal_pesan, t.id_tiket LIMIT ? OFFSET ?`,
-      [event.id_event, limit, offset],
+       WHERE ${whereSql}
+       ORDER BY ${ORDER_MAP_PEMESAN[sort]} LIMIT ? OFFSET ?`,
+      [...params, limit, offset],
     );
-    res.json({ data, meta: { limit, offset, jumlah: data.length } });
+    res.json({
+      data,
+      meta: {
+        limit,
+        offset,
+        jumlah: data.length,
+        total: Number(summaryRow?.total ?? data.length),
+        total_tiket: Number(summaryRow?.total_tiket ?? 0),
+        nilai_pesanan: Number(summaryRow?.nilai_pesanan ?? 0),
+      },
+    });
   },
 );
 

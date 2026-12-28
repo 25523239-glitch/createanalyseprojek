@@ -10,10 +10,10 @@ export interface EventListFilters {
   harga_min?: number;
   harga_maks?: number;
   status_waktu?: 'akan_datang' | 'berlangsung' | 'selesai';
-  status_izin?: ApprovalStatus;
+  status_izin?: ApprovalStatus | 'draft';
   hanya_bisa_dipesan?: 'true' | 'false';
   scope?: 'publik' | 'saya' | 'semua';
-  sort?: 'tanggal_asc' | 'tanggal_desc' | 'harga_asc' | 'harga_desc' | 'populer';
+  sort?: 'tanggal_asc' | 'tanggal_desc' | 'harga_asc' | 'harga_desc' | 'populer' | 'terbaru';
   limit?: number;
   offset?: number;
 }
@@ -58,8 +58,34 @@ export const eventService = {
     });
   },
 
-  getOrders(eventId: number, params: { limit?: number; offset?: number } = {}) {
+  getOrders(
+    eventId: number,
+    params: {
+      q?: string;
+      dari?: string;
+      sampai?: string;
+      sort?: 'tanggal_desc' | 'tanggal_asc' | 'jumlah_desc' | 'total_desc';
+      limit?: number;
+      offset?: number;
+    } = {},
+  ) {
     return apiRequest<ApiResponse<PemesanTiketItem[]>>(`/events/${eventId}/tiket`, {
+      query: params,
+    });
+  },
+
+  getOrganizerOrders(
+    params: {
+      id_event?: number;
+      q?: string;
+      dari?: string;
+      sampai?: string;
+      sort?: 'tanggal_desc' | 'tanggal_asc' | 'jumlah_desc' | 'total_desc';
+      limit?: number;
+      offset?: number;
+    } = {},
+  ) {
+    return apiRequest<ApiResponse<PemesanTiketItem[]>>('/penyelenggara/tiket', {
       query: params,
     });
   },

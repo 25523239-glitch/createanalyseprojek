@@ -35,10 +35,10 @@ const listQuery = z.object({
   harga_min: z.coerce.number().int().min(0).optional(),
   harga_maks: z.coerce.number().int().min(0).optional(),
   status_waktu: z.enum(['akan_datang', 'berlangsung', 'selesai']).optional(),
-  status_izin: statusPersetujuan.optional(),
+  status_izin: z.enum(['draft', 'diajukan', 'disetujui', 'ditolak']).optional(),
   hanya_bisa_dipesan: z.enum(['true', 'false']).optional(),
   scope: z.enum(['publik', 'saya', 'semua']).default('publik'),
-  sort: z.enum(['tanggal_asc', 'tanggal_desc', 'harga_asc', 'harga_desc', 'populer']).default('tanggal_asc'),
+  sort: z.enum(['tanggal_asc', 'tanggal_desc', 'harga_asc', 'harga_desc', 'populer', 'terbaru']).default('tanggal_asc'),
   ...paginasi,
 });
 
@@ -176,6 +176,8 @@ router.get('/events', authenticateOptional, validate({ query: listQuery }), asyn
 
   if (scope === 'publik') {
     where.push("EXISTS (SELECT 1 FROM izin_event iz WHERE iz.id_event = e.id_event AND iz.status = 'disetujui')");
+  } else if (status_izin === 'draft') {
+    where.push('NOT EXISTS (SELECT 1 FROM izin_event i WHERE i.id_event = e.id_event)');
   } else if (status_izin) {
     where.push("(SELECT i.status FROM izin_event i WHERE i.id_event = e.id_event ORDER BY i.id_izin DESC LIMIT 1) = ?");
     params.push(status_izin);
@@ -199,6 +201,7 @@ router.get('/events', authenticateOptional, validate({ query: listQuery }), asyn
     harga_asc: 'e.harga_tiket ASC, e.tanggal_mulai ASC',
     harga_desc: 'e.harga_tiket DESC, e.tanggal_mulai ASC',
     populer: 'tiket_terjual DESC, e.tanggal_mulai ASC',
+    terbaru: 'e.id_event DESC',
   };
 
   const klausa = where.length ? `WHERE ${where.join(' AND ')}` : '';
@@ -236,25 +239,63 @@ router.get('/penyelenggara/ringkasan', authenticate, authorize('penyelenggara'),
             COALESCE((SELECT SUM(t.jumlah) FROM tiket t WHERE t.id_event = e.id_event), 0) AS tiket_terjual,
             COALESCE((SELECT SUM(t.jumlah * t.harga_satuan) FROM tiket t WHERE t.id_event = e.id_event), 0) AS nilai_pesanan,
             (SELECT COUNT(*) FROM tiket t WHERE t.id_event = e.id_event) AS jumlah_pesanan,
-            (SELECT COUNT(*) FROM data_dampak d WHERE d.id_event = e.id_event) AS jumlah_dampak
+            (SELECT COUNT(*) FROM data_dampak d WHERE d.id_event = e.id_event) AS jumlah_dampak,
+            (e.tanggal_selesai >= CURDATE()) AS masih_berlaku,
+            (e.tanggal_mulai <= CURDATE() AND e.tanggal_selesai >= CURDATE()) AS sedang_berlangsung,
+            (e.tanggal_mulai > CURDATE()) AS akan_datang
      FROM event e
      WHERE e.id_penyelenggara = ?
      ORDER BY e.tanggal_mulai DESC, e.id_event DESC`,
     [req.user.id],
   );
 
-  const per_event = perEventRows.map((r) => ({
-    ...r,
-    kuota_tiket: r.kuota_tiket != null ? Number(r.kuota_tiket) : null,
-    tiket_terjual: Number(r.tiket_terjual ?? 0),
-    nilai_pesanan: Number(r.nilai_pesanan ?? 0),
-    jumlah_pesanan: Number(r.jumlah_pesanan ?? 0),
-    jumlah_dampak: Number(r.jumlah_dampak ?? 0),
-  }));
+  const [izinRow] = await db.query(
+    `SELECT COUNT(*) AS total_pengajuan_izin,
+            SUM(CASE WHEN i.status = 'disetujui' THEN 1 ELSE 0 END) AS izin_disetujui,
+            SUM(CASE WHEN i.status = 'diajukan' THEN 1 ELSE 0 END) AS izin_diajukan,
+            SUM(CASE WHEN i.status = 'ditolak' THEN 1 ELSE 0 END) AS izin_ditolak
+     FROM izin_event i
+     JOIN event e ON i.id_event = e.id_event
+     WHERE e.id_penyelenggara = ?`,
+    [req.user.id],
+  );
+
+  const [kerjaRow] = await db.query(
+    `SELECT COUNT(*) AS total_kerja_sama,
+            SUM(CASE WHEN ks.status = 'disetujui' THEN 1 ELSE 0 END) AS kerja_sama_disetujui,
+            SUM(CASE WHEN ks.status = 'diajukan' THEN 1 ELSE 0 END) AS kerja_sama_diajukan,
+            SUM(CASE WHEN ks.status = 'ditolak' THEN 1 ELSE 0 END) AS kerja_sama_ditolak
+     FROM kerja_sama_tiket ks
+     JOIN event e ON ks.id_event = e.id_event
+     WHERE e.id_penyelenggara = ?`,
+    [req.user.id],
+  );
+
+  const per_event = perEventRows.map((r) => {
+    const masihBerlaku = Boolean(r.masih_berlaku);
+    const sedangBerlangsung = Boolean(r.sedang_berlangsung);
+    const akanDatang = Boolean(r.akan_datang);
+    return {
+      ...r,
+      kuota_tiket: r.kuota_tiket != null ? Number(r.kuota_tiket) : null,
+      tiket_terjual: Number(r.tiket_terjual ?? 0),
+      nilai_pesanan: Number(r.nilai_pesanan ?? 0),
+      jumlah_pesanan: Number(r.jumlah_pesanan ?? 0),
+      jumlah_dampak: Number(r.jumlah_dampak ?? 0),
+      masih_berlaku: masihBerlaku,
+      sedang_berlangsung: sedangBerlangsung,
+      akan_datang: akanDatang,
+      status_siklus: tentukanSiklus({ ...r, sedang_berlangsung: sedangBerlangsung, akan_datang: akanDatang }),
+    };
+  });
 
   const ringkasan = per_event.reduce(
     (acc, ev) => {
       acc.total_event += 1;
+      if (ev.akan_datang) acc.event_mendatang += 1;
+      else if (ev.sedang_berlangsung) acc.event_berlangsung += 1;
+      else acc.event_selesai += 1;
+
       if (ev.status_izin === 'disetujui') acc.event_disetujui += 1;
       else if (ev.status_izin === 'diajukan') acc.event_diajukan += 1;
       else if (ev.status_izin === 'ditolak') acc.event_ditolak += 1;
@@ -266,10 +307,21 @@ router.get('/penyelenggara/ringkasan', authenticate, authorize('penyelenggara'),
     },
     {
       total_event: 0,
+      event_mendatang: 0,
+      event_berlangsung: 0,
+      event_selesai: 0,
       event_disetujui: 0,
       event_diajukan: 0,
       event_ditolak: 0,
       event_draft: 0,
+      total_pengajuan_izin: Number(izinRow?.total_pengajuan_izin ?? 0),
+      izin_disetujui: Number(izinRow?.izin_disetujui ?? 0),
+      izin_diajukan: Number(izinRow?.izin_diajukan ?? 0),
+      izin_ditolak: Number(izinRow?.izin_ditolak ?? 0),
+      total_kerja_sama: Number(kerjaRow?.total_kerja_sama ?? 0),
+      kerja_sama_disetujui: Number(kerjaRow?.kerja_sama_disetujui ?? 0),
+      kerja_sama_diajukan: Number(kerjaRow?.kerja_sama_diajukan ?? 0),
+      kerja_sama_ditolak: Number(kerjaRow?.kerja_sama_ditolak ?? 0),
       total_tiket_terjual: 0,
       total_pesanan: 0,
       nilai_pesanan_total: 0,

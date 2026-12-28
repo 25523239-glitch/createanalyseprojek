@@ -179,6 +179,38 @@ describe('Phase 2 Core Frontend Utilities, Components, Auth & RBAC', () => {
             { status: 201 },
           );
         }
+        if (url.includes('/penyelenggara/ringkasan')) {
+          return new Response(
+            JSON.stringify({
+              data: {
+                ringkasan: {
+                  total_event: 0,
+                  event_mendatang: 0,
+                  event_berlangsung: 0,
+                  event_selesai: 0,
+                  event_disetujui: 0,
+                  event_diajukan: 0,
+                  event_ditolak: 0,
+                  event_draft: 0,
+                  total_pengajuan_izin: 0,
+                  izin_disetujui: 0,
+                  izin_diajukan: 0,
+                  izin_ditolak: 0,
+                  total_tiket_terjual: 0,
+                  total_pesanan: 0,
+                  nilai_pesanan_total: 0,
+                },
+                per_event: [],
+              },
+            }),
+            { status: 200 },
+          );
+        }
+        if (url.includes('/izin') || url.includes('/kerja-sama')) {
+          return new Response(JSON.stringify({ data: [], meta: { limit: 8, offset: 0, jumlah: 0, total: 0 } }), {
+            status: 200,
+          });
+        }
         return new Response(JSON.stringify({ data: { status: 'ok' } }), { status: 200 });
       }),
     );
@@ -192,8 +224,10 @@ describe('Phase 2 Core Frontend Utilities, Components, Auth & RBAC', () => {
     await waitFor(() => {
       expect(screen.getByText(/PORTAL PENYELENGGARA EVENT/i)).toBeInTheDocument();
     });
-    expect(screen.getByRole('link', { name: /Status Izin/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Event Saya/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Pengajuan Izin/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Kerja Sama Tiket/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Data Pemesan/i })).toBeInTheDocument();
   });
 
   it('tombol Masuk Akun pada hero homepage memiliki kontras default, hover, focus, active tanpa konflik class Tailwind', async () => {
