@@ -1,7 +1,17 @@
 import React from 'react';
 import { Loader2 } from 'lucide-react';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'accent' | 'outline' | 'ghost' | 'danger' | 'orange';
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'accent'
+  | 'outline'
+  | 'heroLight'
+  | 'bannerGold'
+  | 'ghost'
+  | 'danger'
+  | 'orange';
+
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -11,14 +21,19 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   fullWidth?: boolean;
 }
 
+const LIGHT_SURFACE_FOCUS = 'focus-visible:ring-[#183B2B] focus-visible:ring-offset-[#FAF7F2]';
+const DARK_SURFACE_FOCUS = 'focus-visible:ring-[#FAF7F2] focus-visible:ring-offset-[#16261F]';
+
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'bg-[#1F3A2E] text-[#F7F8FB] hover:bg-[#2D5241] border border-transparent',
-  secondary: 'bg-[#2D5241] text-[#F7F8FB] hover:bg-[#1F3A2E] border border-transparent',
-  accent: 'bg-[#C49A5A] text-[#16261F] font-bold hover:bg-[#B48847] border border-transparent',
-  outline: 'bg-[#FAF7F2] text-[#16261F] border border-[#16261F]/30 hover:border-[#16261F] hover:bg-[#EAE0D3]/50',
-  ghost: 'bg-transparent text-[#16261F] hover:bg-[#E1E7DF]/60 border border-transparent',
-  danger: 'bg-[#FEF2F2] text-[#C03D31] border border-[#F5C6C2] hover:bg-[#FEE2E2]',
-  orange: 'bg-[#DB6820] text-white hover:bg-[#B95214] border border-transparent',
+  primary: `bg-[#1F3A2E] text-[#F7F8FB] border border-transparent hover:bg-[#2D5241] hover:text-white active:bg-[#16261F] ${LIGHT_SURFACE_FOCUS}`,
+  secondary: `bg-[#2D5241] text-[#F7F8FB] border border-transparent hover:bg-[#1F3A2E] hover:text-white active:bg-[#16261F] ${LIGHT_SURFACE_FOCUS}`,
+  accent: `bg-[#C49A5A] text-[#16261F] font-bold border border-transparent hover:bg-[#B48847] hover:text-[#16261F] active:bg-[#9E753A] ${LIGHT_SURFACE_FOCUS}`,
+  outline: `bg-white text-[#183B2B] border border-[#183B2B]/35 hover:bg-[#183B2B] hover:text-white hover:border-[#183B2B] active:bg-[#122C20] active:text-white ${LIGHT_SURFACE_FOCUS}`,
+  heroLight: `bg-white text-[#183B2B] border border-white hover:bg-[#183B2B] hover:text-white hover:border-[#183B2B] active:bg-[#122C20] active:text-white ${DARK_SURFACE_FOCUS}`,
+  bannerGold: `bg-[#FAF7F2] text-[#183B2B] border border-[#C49A5A] hover:bg-[#183B2B] hover:text-white hover:border-[#C49A5A] active:bg-[#122C20] active:text-white ${DARK_SURFACE_FOCUS}`,
+  ghost: `bg-transparent text-[#16261F] border border-transparent hover:bg-[#E1E7DF]/70 hover:text-[#16261F] active:bg-[#DCE5D6] ${LIGHT_SURFACE_FOCUS}`,
+  danger: `bg-[#FEF2F2] text-[#C03D31] border border-[#F5C6C2] hover:bg-[#C03D31] hover:text-white hover:border-[#C03D31] active:bg-[#9F2D22] active:text-white focus-visible:ring-[#C03D31] focus-visible:ring-offset-white`,
+  orange: `bg-[#DB6820] text-white border border-transparent hover:bg-[#B95214] hover:text-white active:bg-[#9E430E] ${DARK_SURFACE_FOCUS}`,
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -42,7 +57,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-55 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
+      className={`inline-flex items-center justify-center font-semibold transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
       {...rest}
     >
       {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}

@@ -130,7 +130,7 @@ export function ErrorState({
       <h3 className="mt-4 font-editorial text-2xl font-bold text-[#8C392F]">{title}</h3>
       <p className="mt-1.5 max-w-md text-sm text-[#8C392F]/90">{message}</p>
       {onRetry && (
-        <Button variant="outline" size="sm" onClick={onRetry} className="mt-5 bg-white">
+        <Button variant="outline" size="sm" onClick={onRetry} className="mt-5">
           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
           Coba Lagi
         </Button>

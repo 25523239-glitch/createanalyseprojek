@@ -90,21 +90,13 @@ export function HomeShellPage() {
                 </Link>
                 {user ? (
                   <Link to={getHomePathForRole(user.peran)}>
-                    <Button
-                      variant="outline"
-                      size="lg"
-                      className="border-[#FAF7F2]/50 bg-[#16261F]/60 text-[#FAF7F2] hover:bg-[#FAF7F2] hover:text-[#16261F]"
-                    >
+                    <Button variant="heroLight" size="lg">
                       Buka Portal {getRoleLabel(user.peran)}
                     </Button>
                   </Link>
                 ) : (
                   <Link to="/login">
-                    <Button
-                      variant="outline"
-                      size="lg"
-                      className="border-[#FAF7F2]/50 bg-[#16261F]/60 text-[#FAF7F2] hover:bg-[#FAF7F2] hover:text-[#16261F]"
-                    >
+                    <Button variant="heroLight" size="lg">
                       Masuk Akun
                     </Button>
                   </Link>
@@ -144,7 +136,7 @@ export function HomeShellPage() {
             </p>
             <div className="mt-6">
               <Link to={user?.peran === 'penyelenggara' ? '/penyelenggara' : '/login?tab=portal'}>
-                <Button variant="outline" className="border-[#C49A5A] bg-[#FAF7F2] text-[#1F3A2E] hover:bg-[#EAE0D3]">
+                <Button variant="bannerGold">
                   Masuk Penyelenggara
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Button>

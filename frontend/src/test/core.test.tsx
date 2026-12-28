@@ -195,4 +195,35 @@ describe('Phase 2 Core Frontend Utilities, Components, Auth & RBAC', () => {
     expect(screen.getByRole('link', { name: /Status Izin/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Kerja Sama Tiket/i })).toBeInTheDocument();
   });
+
+  it('tombol Masuk Akun pada hero homepage memiliki kontras default, hover, focus, active tanpa konflik class Tailwind', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response(JSON.stringify({ data: { status: 'ok' } }), { status: 200 })),
+    );
+
+    renderApp('/');
+    const masukBtn = await screen.findByRole('button', { name: /Masuk Akun/i });
+    const classes = masukBtn.className.split(/\s+/);
+
+    expect(classes).toContain('bg-white');
+    expect(classes).toContain('text-[#183B2B]');
+    expect(classes).toContain('hover:bg-[#183B2B]');
+    expect(classes).toContain('hover:text-white');
+    expect(classes).toContain('duration-200');
+    expect(classes).toContain('focus-visible:ring-2');
+    expect(classes).toContain('active:bg-[#122C20]');
+
+    // Pastikan tidak ada duplikasi class warna default yang saling menimpa di Tailwind
+    const defaultBgClasses = classes.filter((c) => c.startsWith('bg-'));
+    const defaultTextColorClasses = classes.filter((c) => /^text-(\[|white$|black$)/.test(c));
+    expect(defaultBgClasses).toHaveLength(1);
+    expect(defaultTextColorClasses).toHaveLength(1);
+
+    // Pastikan tombol Masuk Penyelenggara di banner juga bebas konflik class default
+    const orgBtn = screen.getByRole('button', { name: /Masuk Penyelenggara/i });
+    const orgClasses = orgBtn.className.split(/\s+/);
+    expect(orgClasses.filter((c) => c.startsWith('bg-'))).toHaveLength(1);
+    expect(orgClasses.filter((c) => /^text-(\[|white$|black$)/.test(c))).toHaveLength(1);
+  });
 });

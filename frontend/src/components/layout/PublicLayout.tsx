@@ -80,7 +80,7 @@ export function PublicNavbar() {
             <>
               <Link
                 to="/login"
-                className="rounded-full border border-[#E1E7DF] bg-white px-4 py-2 text-xs font-semibold text-[#16261F] hover:bg-[#EAE0D3]/40"
+                className="rounded-full border border-[#E1E7DF] bg-white px-4 py-2 text-xs font-semibold text-[#183B2B] transition-colors duration-200 hover:border-[#183B2B] hover:bg-[#183B2B] hover:text-white active:bg-[#122C20] active:text-white"
               >
                 Masuk
               </Link>
@@ -168,7 +168,7 @@ export function PublicNavbar() {
                 <Link
                   to="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-xl border border-[#E1E7DF] px-3 py-2 text-center text-sm font-semibold text-[#16261F]"
+                  className="rounded-xl border border-[#E1E7DF] bg-white px-3 py-2 text-center text-sm font-semibold text-[#183B2B] transition-colors duration-200 hover:bg-[#183B2B] hover:text-white"
                 >
                   Masuk
                 </Link>
