@@ -27,17 +27,17 @@ Keterangan status: `[x]` Selesai · `[ ]` Belum dikerjakan · `[-]` Ditunda / Ba
 - [x] Bangun komponen UI reusable (`Button`, `InputField`, `TextareaField`, `SelectField`, `DatePickerField`, `Modal`, `ConfirmDialog`, `Toast`, `StatusBadge`, `ApprovalBadge`, `LifecycleBadge`, `Pagination`, `SearchBar`, `FilterBar`, `Dropdown`, `Breadcrumb`, `Tooltip`, `StatCard`, `EventCard`, `DataTable`, `Skeleton`, `EmptyState`, `ErrorState`, `StateAlert`, `ForbiddenView`, `NotFoundView`).
 - [x] Bangun `apiClient` terpusat, domain service layer (`authService`, `eventService`, `approvalService`, `ticketService`, `impactService`, `dashboardService`), `AuthContext`, `ProtectedRoute`, serta penanganan 401/403/network error.
 - [x] Bangun `PublicLayout` (Navbar + mobile drawer + Footer), `DashboardLayout` (Banner portal + Sidebar role + mobile drawer), halaman `LoginPage`, `RegisterPage`, `ProfilePage`, dan gateway rute Phase 2 (`HomeShellPage`, `EventsExploreShellPage`, `RolePortalShellPage`).
-- [x] Verifikasi `typecheck`, `lint`, `build`, unit/component tests (7/7 lulus), serta uji live API login/register/profile/RBAC terhadap MariaDB lokal.
-- [ ] Verifikasi visual interaktif melalui Chrome DevTools MCP (terkendala timeout koneksi remote debugging Chrome pada sesi ini; server dev siap dibuka manual di browser).
+- [x] Verifikasi `typecheck`, `lint`, `build`, unit/component tests (8/8 lulus), serta uji live API login/register/profile/RBAC terhadap MariaDB lokal.
+- [x] Verifikasi visual interaktif (default/hover/focus/active & responsif 375px–1920px) menggunakan headless Chrome via Playwright.
 
 ## Phase 3 — Fitur Wisatawan
-- [ ] Homepage publik terhubung API aktual.
-- [ ] Halaman Eksplorasi Event (pencarian, filter tanggal, lokasi, harga, kategori jika tersedia).
-- [ ] Kalender Event interaktif.
-- [ ] Halaman Detail Event & info penyelenggara + validasi kelayakan pemesanan.
-- [ ] Alur pemesanan tiket (Checkout, ringkasan, konfirmasi, pencegahan double submit, status pembayaran transparan).
-- [ ] E-Ticket dengan kode tiket unik, Riwayat Pemesanan, dan Detail Pemesanan.
-- [x] Halaman Login, Registrasi, Profil Pengguna, Edit Profil, dan Logout (selesai di Phase 2).
+- [x] Homepage publik terhubung API aktual (`GET /api/events`, hero search, sorotan populer, banner penyelenggara, event mendatang/terdaftar, informasi pariwisata tanpa data fiktif).
+- [x] Halaman Eksplorasi Event (pencarian nama/lokasi, filter tanggal, lokasi, harga gratis/berbayar, status waktu, ketersediaan tiket, sorting, pagination; kategori ditunda karena butuh kolom DB).
+- [x] Kalender Event interaktif (navigasi bulan & tahun, penanda tanggal event & multi-hari, daftar event per tanggal, tautan ke detail & pemesanan).
+- [x] Halaman Detail Event & info penyelenggara, tombol bagikan event, event terkait, serta validasi kelayakan pemesanan (izin, kerja sama, kuota, tanggal).
+- [x] Alur pemesanan tiket (pemilihan jumlah 1–20/sisa kuota, ringkasan, konfirmasi tanpa simulasi pembayaran palsu, pencegahan double submit + `Idempotency-Key`, penanganan gagal).
+- [x] E-Ticket dengan kode tiket unik server (`TKT-...`), identitas pemesan, detail pemesanan, cetak/PDF & unduh bukti `.txt`, Riwayat Pemesanan dengan pengelompokan event mendatang vs selesai, empty state, dan proteksi akses `403`.
+- [x] Halaman Login, Registrasi, Profil Pengguna, Edit Profil, dan Logout (selesai di Phase 2 & terverifikasi E2E di Phase 3).
 
 ## Phase 4 — Fitur Penyelenggara Event
 - [ ] Dashboard Penyelenggara (ringkasan jumlah event, pemesanan tiket, statistik event).

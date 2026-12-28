@@ -107,14 +107,14 @@ export function formatDateTime(dtStr: string | null | undefined): string {
 
 // Memetakan visual poster statis dari aset resmi Figma berdasarkan kata kunci event (hanya ilustrasi visual, data tetap 100% dari API).
 const FIGMA_IMAGES = [
+  { match: /lampion|tamansari|taman sari/i, src: '/images/figma/lampion.jpg' },
   { match: /artjog|seni|pameran|galeri/i, src: '/images/figma/artjog.jpg' },
   { match: /layang|pantai|parangtritis|parangkusumo/i, src: '/images/figma/layang-layang.jpg' },
   { match: /ramayana|prambanan|sendratari|tari/i, src: '/images/figma/ramayana.jpg' },
   { match: /kangen|kuliner|pasar|taman budaya/i, src: '/images/figma/pasar-kangen.jpg' },
-  { match: /malioboro|sekaten|alun|keraton|kraton/i, src: '/images/figma/malioboro.jpg' },
-  { match: /jazz|musik|konser/i, src: '/images/figma/prambanan-jazz.jpg' },
-  { match: /lampion|tamansari|malam/i, src: '/images/figma/lampion.jpg' },
+  { match: /jazz|musik|konser|gamelan/i, src: '/images/figma/prambanan-jazz.jpg' },
   { match: /batik|heritage|kotagede|cagar/i, src: '/images/figma/batik.jpg' },
+  { match: /malioboro|sekaten|alun|keraton|kraton/i, src: '/images/figma/malioboro.jpg' },
 ];
 
 export function getEventIllustration(namaEvent: string, lokasi: string, idEvent: number): string {

@@ -2,17 +2,22 @@ import { Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { PublicLayout } from './components/layout/PublicLayout';
 import { NotFoundView } from './components/ui/FeedbackStates';
+import { EventDetailPage } from './pages/EventDetailPage';
+import { EventsExplorePage } from './pages/EventsExplorePage';
+import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
-import { EventsExploreShellPage, HomeShellPage, RolePortalShellPage } from './pages/Phase2ShellPages';
+import { MyTicketsPage } from './pages/MyTicketsPage';
+import { RolePortalShellPage } from './pages/Phase2ShellPages';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
+import { TicketDetailPage } from './pages/TicketDetailPage';
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<HomeShellPage />} />
-      <Route path="/events" element={<EventsExploreShellPage />} />
-      <Route path="/events/:id" element={<EventsExploreShellPage isDetail />} />
+      <Route path="/" element={<HomePage />} />
+      <Route path="/events" element={<EventsExplorePage />} />
+      <Route path="/events/:id" element={<EventDetailPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
 
@@ -20,11 +25,15 @@ export default function App() {
         path="/tiket-saya"
         element={
           <ProtectedRoute allowedRoles={['wisatawan', 'penyelenggara', 'staf', 'kepala']}>
-            <RolePortalShellPage
-              sectionTitle="Tiket & Riwayat Pemesanan Saya"
-              sectionDescription="Daftar e-tiket dengan kode tiket unik dan riwayat transaksi Anda akan tampil di sini pada Phase 3."
-              phaseTarget="Phase 3"
-            />
+            <MyTicketsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/tiket-saya/:id"
+        element={
+          <ProtectedRoute allowedRoles={['wisatawan', 'penyelenggara', 'staf', 'kepala']}>
+            <TicketDetailPage />
           </ProtectedRoute>
         }
       />
@@ -37,7 +46,7 @@ export default function App() {
         }
       />
 
-      {/* Portal Penyelenggara Event */}
+      {/* Portal Penyelenggara Event (Phase 4) */}
       <Route
         path="/penyelenggara"
         element={
@@ -87,7 +96,7 @@ export default function App() {
         }
       />
 
-      {/* Portal Staf Dinas Pariwisata */}
+      {/* Portal Staf Dinas Pariwisata (Phase 5) */}
       <Route
         path="/staf"
         element={
@@ -149,7 +158,7 @@ export default function App() {
         }
       />
 
-      {/* Portal Kepala Dinas Pariwisata */}
+      {/* Portal Kepala Dinas Pariwisata (Phase 5) */}
       <Route
         path="/kepala-dinas"
         element={

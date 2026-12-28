@@ -71,3 +71,13 @@
 .ticket-perforation::after {
   right: -12px;
 }
+
+@media print {
+  body {
+    background-color: #ffffff !important;
+  }
+  .ticket-perforation::before,
+  .ticket-perforation::after {
+    background-color: #ffffff !important;
+  }
+}

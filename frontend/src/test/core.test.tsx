@@ -199,7 +199,12 @@ describe('Phase 2 Core Frontend Utilities, Components, Auth & RBAC', () => {
   it('tombol Masuk Akun pada hero homepage memiliki kontras default, hover, focus, active tanpa konflik class Tailwind', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue(new Response(JSON.stringify({ data: { status: 'ok' } }), { status: 200 })),
+      vi.fn().mockImplementation(
+        async () =>
+          new Response(JSON.stringify({ data: [], meta: { limit: 4, offset: 0, jumlah: 0, total: 0 } }), {
+            status: 200,
+          }),
+      ),
     );
 
     renderApp('/');

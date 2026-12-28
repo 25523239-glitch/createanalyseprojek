@@ -102,11 +102,13 @@ export function DashboardLayout({
     }`;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF7F2]">
-      <PublicNavbar />
+    <div className="flex min-h-screen flex-col bg-[#FAF7F2] print:bg-white">
+      <div className="print:hidden">
+        <PublicNavbar />
+      </div>
 
       {/* Portal Header Banner sesuai Figma */}
-      <section className="relative overflow-hidden bg-[#16261F] text-[#FAF7F2]">
+      <section className="relative overflow-hidden bg-[#16261F] text-[#FAF7F2] print:hidden">
         <img
           src="/images/figma/portal-banner.jpg"
           alt=""
@@ -130,7 +132,7 @@ export function DashboardLayout({
       {/* Main Content + Role Sidebar */}
       <div className="mx-auto flex w-full max-w-[1152px] flex-1 flex-col gap-6 px-4 py-8 sm:px-6 lg:flex-row">
         {/* Mobile Sidebar Toggle */}
-        <div className="lg:hidden">
+        <div className="lg:hidden print:hidden">
           <button
             type="button"
             onClick={() => setSidebarOpen((v) => !v)}
@@ -143,7 +145,7 @@ export function DashboardLayout({
 
         <aside
           aria-label="Menu Dashboard"
-          className={`w-full shrink-0 lg:block lg:w-64 ${sidebarOpen ? 'block' : 'hidden'}`}
+          className={`w-full shrink-0 lg:block lg:w-64 print:hidden ${sidebarOpen ? 'block' : 'hidden'}`}
         >
           <div className="sticky top-20 rounded-[20px] border border-[#E1E7DF] bg-white p-4 shadow-xs">
             <div className="mb-3 border-b border-[#E1E7DF] pb-3">
@@ -171,7 +173,7 @@ export function DashboardLayout({
         <main className="min-w-0 flex-1">{children}</main>
       </div>
 
-      <footer className="mt-auto bg-[#16261F] text-[#FAF7F2]">
+      <footer className="mt-auto bg-[#16261F] text-[#FAF7F2] print:hidden">
         <div className="mx-auto flex max-w-[1152px] flex-col items-center justify-between gap-2 px-6 py-6 text-xs text-[#DCE5D6] sm:flex-row sm:text-sm">
           <span>Portal Terpadu Manajemen Event &amp; Evaluasi Dampak</span>
           <span>© 2026 EventJogja — Dinas Pariwisata Kota Yogyakarta</span>

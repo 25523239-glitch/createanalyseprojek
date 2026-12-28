@@ -3,12 +3,20 @@ import { Link } from 'react-router-dom';
 import type { EventItem } from '../../types/api';
 import { formatRentangTanggal, formatRupiah, getEventIllustration, getPillTanggal } from '../../utils/format';
 import { Button } from './Button';
-import { LifecycleBadge, StatusBadge } from './StatusBadge';
+import { LifecycleBadge } from './StatusBadge';
 
 interface EventCardProps {
   event: EventItem;
   onBookClick?: (event: EventItem) => void;
   compact?: boolean;
+}
+
+function getAvailabilityLabel(event: EventItem): string {
+  if (!event.masih_berlaku) return 'Periode pemesanan berakhir';
+  if (event.status_izin !== 'disetujui') return 'Menunggu persetujuan izin';
+  if (event.status_kerja_sama !== 'disetujui' || event.sisa_tiket === null) return 'Tiket daring belum aktif';
+  if (event.sisa_tiket <= 0) return 'Kuota tiket habis';
+  return `Tersisa ${event.sisa_tiket} dari ${event.kuota_tiket} tiket`;
 }
 
 export function EventCard({ event, onBookClick, compact = false }: EventCardProps) {
@@ -21,7 +29,6 @@ export function EventCard({ event, onBookClick, compact = false }: EventCardProp
         <img
           src={imgSrc}
           alt={`Ilustrasi acara ${event.nama_event} di ${event.lokasi}`}
-          loading="lazy"
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
         <div
@@ -59,13 +66,7 @@ export function EventCard({ event, onBookClick, compact = false }: EventCardProp
             </li>
             <li className="flex items-center gap-2">
               <Ticket className="h-3.5 w-3.5 shrink-0 text-[#8B672D]" aria-hidden="true" />
-              <span>
-                {event.status_kerja_sama === 'disetujui' && event.sisa_tiket !== null
-                  ? event.sisa_tiket > 0
-                    ? `Tersisa ${event.sisa_tiket} dari ${event.kuota_tiket} tiket`
-                    : 'Kuota tiket habis'
-                  : 'Tiket daring belum aktif'}
-              </span>
+              <span>{getAvailabilityLabel(event)}</span>
             </li>
           </ul>
         </div>
@@ -81,7 +82,9 @@ export function EventCard({ event, onBookClick, compact = false }: EventCardProp
             </Button>
           ) : (
             <Link to={`/events/${event.id_event}`}>
-              <StatusBadge tone="neutral">Lihat Detail</StatusBadge>
+              <Button variant="outline" size="sm">
+                Lihat Detail
+              </Button>
             </Link>
           )}
         </div>
