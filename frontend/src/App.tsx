@@ -18,7 +18,9 @@ import { RolePortalShellPage } from './pages/Phase2ShellPages';
 import { StaffCooperationsPage } from './pages/staff/StaffCooperationsPage';
 import { StaffDashboardPage } from './pages/staff/StaffDashboardPage';
 import { StaffEventMonitoringPage } from './pages/staff/StaffEventMonitoringPage';
+import { StaffImpactPage } from './pages/staff/StaffImpactPage';
 import { StaffPermitsPage } from './pages/staff/StaffPermitsPage';
+import { StaffUnevaluatedEventsPage } from './pages/staff/StaffUnevaluatedEventsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
 import { TicketDetailPage } from './pages/TicketDetailPage';
@@ -160,11 +162,15 @@ export default function App() {
         path="/staf/dampak"
         element={
           <ProtectedRoute allowedRoles={['staf']}>
-            <RolePortalShellPage
-              sectionTitle="Pencatatan & Riwayat Data Dampak"
-              sectionDescription="Input dan kelola data pengunjung, lama tinggal, pengeluaran wisatawan, dan persepsi masyarakat."
-              phaseTarget="Phase 5"
-            />
+            <StaffImpactPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/staf/belum-dievaluasi"
+        element={
+          <ProtectedRoute allowedRoles={['staf']}>
+            <StaffUnevaluatedEventsPage />
           </ProtectedRoute>
         }
       />
