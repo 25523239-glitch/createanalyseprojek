@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
 import {
+  Award,
   BarChart3,
   CalendarDays,
   ClipboardCheck,
+  ClipboardList,
   FileCheck2,
+  FileSpreadsheet,
   Handshake,
   LayoutDashboard,
+  LineChart,
   LogOut,
   Menu,
   PanelLeftClose,
@@ -54,11 +58,13 @@ function getNavForRole(role: UserRole): { overline: string; title: string; subti
         title: 'Kelola Izin, Event, & Data Dampak',
         subtitle: 'Verifikasi pengajuan izin serta kerja sama tiket, pantau event, dan catat parameter dampak wisata.',
         items: [
-          { label: 'Ringkasan Tugas', to: '/staf', icon: <LayoutDashboard className="h-4 w-4 shrink-0" />, end: true },
-          { label: 'Verifikasi Izin', to: '/staf/izin', icon: <FileCheck2 className="h-4 w-4 shrink-0" /> },
-          { label: 'Kerja Sama Tiket', to: '/staf/kerja-sama', icon: <Ticket className="h-4 w-4 shrink-0" /> },
+          { label: 'Dashboard', to: '/staf', icon: <LayoutDashboard className="h-4 w-4 shrink-0" />, end: true },
+          { label: 'Manajemen Perizinan', to: '/staf/izin', icon: <FileCheck2 className="h-4 w-4 shrink-0" /> },
+          { label: 'Kerja Sama Tiket', to: '/staf/kerja-sama', icon: <Handshake className="h-4 w-4 shrink-0" /> },
           { label: 'Monitoring Event', to: '/staf/events', icon: <CalendarDays className="h-4 w-4 shrink-0" /> },
-          { label: 'Data Dampak', to: '/staf/dampak', icon: <ClipboardCheck className="h-4 w-4 shrink-0" /> },
+          { label: 'Data Dampak Pariwisata', to: '/staf/dampak', icon: <ClipboardCheck className="h-4 w-4 shrink-0" /> },
+          { label: 'Event Belum Dievaluasi', to: '/staf/belum-dievaluasi', icon: <ClipboardList className="h-4 w-4 shrink-0" /> },
+          { label: 'Laporan', to: '/staf/laporan', icon: <FileSpreadsheet className="h-4 w-4 shrink-0" /> },
           { label: 'Profil Saya', to: '/profil', icon: <UserIcon className="h-4 w-4 shrink-0" /> },
         ],
       };
@@ -66,11 +72,15 @@ function getNavForRole(role: UserRole): { overline: string; title: string; subti
       return {
         overline: 'PORTAL KEPALA DINAS PARIWISATA',
         title: 'Evaluasi Dampak',
-        subtitle: 'Pantau ringkasan perizinan, pemesanan tiket, dan indikator dampak pariwisata berbasis data aktual.',
+        subtitle: 'Pantau ringkasan perizinan, pemesanan tiket, dan indikator dampak pariwisata berbasis data aktual (Read-Only).',
         items: [
           { label: 'Dashboard Eksekutif', to: '/kepala-dinas', icon: <BarChart3 className="h-4 w-4 shrink-0" />, end: true },
-          { label: 'Laporan & Rekapitulasi', to: '/kepala-dinas/rekap', icon: <ClipboardCheck className="h-4 w-4 shrink-0" /> },
-          { label: 'Pantau Perizinan', to: '/kepala-dinas/perizinan', icon: <FileCheck2 className="h-4 w-4 shrink-0" /> },
+          { label: 'Statistik Event', to: '/kepala-dinas/event', icon: <CalendarDays className="h-4 w-4 shrink-0" /> },
+          { label: 'Monitoring Perizinan', to: '/kepala-dinas/perizinan', icon: <FileCheck2 className="h-4 w-4 shrink-0" /> },
+          { label: 'Monitoring Kerja Sama Tiket', to: '/kepala-dinas/kerja-sama', icon: <Handshake className="h-4 w-4 shrink-0" /> },
+          { label: 'Analisis Dampak Pariwisata', to: '/kepala-dinas/dampak', icon: <LineChart className="h-4 w-4 shrink-0" /> },
+          { label: 'Peringkat Penyelenggara', to: '/kepala-dinas/peringkat', icon: <Award className="h-4 w-4 shrink-0" /> },
+          { label: 'Laporan dan Rekapitulasi', to: '/kepala-dinas/rekap', icon: <FileSpreadsheet className="h-4 w-4 shrink-0" /> },
           { label: 'Profil Saya', to: '/profil', icon: <UserIcon className="h-4 w-4 shrink-0" /> },
         ],
       };

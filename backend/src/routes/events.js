@@ -36,6 +36,8 @@ const listQuery = z.object({
   harga_maks: z.coerce.number().int().min(0).optional(),
   status_waktu: z.enum(['akan_datang', 'berlangsung', 'selesai']).optional(),
   status_izin: z.enum(['draft', 'diajukan', 'disetujui', 'ditolak']).optional(),
+  status_kerja_sama: z.enum(['belum', 'diajukan', 'disetujui', 'ditolak']).optional(),
+  status_evaluasi: z.enum(['belum', 'sudah']).optional(),
   hanya_bisa_dipesan: z.enum(['true', 'false']).optional(),
   scope: z.enum(['publik', 'saya', 'semua']).default('publik'),
   sort: z.enum(['tanggal_asc', 'tanggal_desc', 'harga_asc', 'harga_desc', 'populer', 'terbaru']).default('tanggal_asc'),
@@ -118,6 +120,8 @@ router.get('/events', authenticateOptional, validate({ query: listQuery }), asyn
     harga_maks,
     status_waktu,
     status_izin,
+    status_kerja_sama,
+    status_evaluasi,
     hanya_bisa_dipesan,
     scope,
     sort,
@@ -176,11 +180,26 @@ router.get('/events', authenticateOptional, validate({ query: listQuery }), asyn
 
   if (scope === 'publik') {
     where.push("EXISTS (SELECT 1 FROM izin_event iz WHERE iz.id_event = e.id_event AND iz.status = 'disetujui')");
-  } else if (status_izin === 'draft') {
-    where.push('NOT EXISTS (SELECT 1 FROM izin_event i WHERE i.id_event = e.id_event)');
-  } else if (status_izin) {
-    where.push("(SELECT i.status FROM izin_event i WHERE i.id_event = e.id_event ORDER BY i.id_izin DESC LIMIT 1) = ?");
-    params.push(status_izin);
+  } else {
+    if (status_izin === 'draft') {
+      where.push('NOT EXISTS (SELECT 1 FROM izin_event i WHERE i.id_event = e.id_event)');
+    } else if (status_izin) {
+      where.push("(SELECT i.status FROM izin_event i WHERE i.id_event = e.id_event ORDER BY i.id_izin DESC LIMIT 1) = ?");
+      params.push(status_izin);
+    }
+
+    if (status_kerja_sama === 'belum') {
+      where.push('NOT EXISTS (SELECT 1 FROM kerja_sama_tiket ks WHERE ks.id_event = e.id_event)');
+    } else if (status_kerja_sama) {
+      where.push("(SELECT ks.status FROM kerja_sama_tiket ks WHERE ks.id_event = e.id_event ORDER BY ks.id_kerja_sama DESC LIMIT 1) = ?");
+      params.push(status_kerja_sama);
+    }
+
+    if (status_evaluasi === 'belum') {
+      where.push('NOT EXISTS (SELECT 1 FROM data_dampak dd WHERE dd.id_event = e.id_event)');
+    } else if (status_evaluasi === 'sudah') {
+      where.push('EXISTS (SELECT 1 FROM data_dampak dd WHERE dd.id_event = e.id_event)');
+    }
   }
 
   if (hanya_bisa_dipesan === 'true') {

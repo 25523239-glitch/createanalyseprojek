@@ -4,7 +4,7 @@ const db = require('../db');
 const { notFound, conflict } = require('../utils/errors');
 const { authenticate, authorize } = require('../middleware/auth');
 const { validate } = require('../middleware/validate');
-const { idParam, paginasi, statusPersetujuan } = require('../validation');
+const { idParam, paginasi, statusPersetujuan, tanggal } = require('../validation');
 const { ambilEvent, pastikanPemilik } = require('./events');
 
 // Izin event (F2) dan kerja sama tiket punya alur yang sama:
@@ -16,9 +16,11 @@ function buatRouterPersetujuan(cfg) {
   const wajibLogin = [authenticate, authorize('penyelenggara', 'staf', 'kepala')];
 
   const SELECT = `
-    SELECT t.*, e.nama_event, e.id_penyelenggara, s.nama AS diproses_oleh
+    SELECT t.*, e.nama_event, e.deskripsi, e.lokasi, e.tanggal_mulai, e.tanggal_selesai, e.harga_tiket,
+           e.id_penyelenggara, o.nama AS penyelenggara, o.email AS email_penyelenggara, s.nama AS diproses_oleh
     FROM ${table} t
     JOIN event e ON t.id_event = e.id_event
+    JOIN pengguna o ON e.id_penyelenggara = o.id_pengguna
     LEFT JOIN pengguna s ON t.id_pemroses = s.id_pengguna`;
 
   // Penyelenggara hanya melihat pengajuan untuk event miliknya.
@@ -62,11 +64,15 @@ function buatRouterPersetujuan(cfg) {
   const listQuery = z.object({
     status: statusPersetujuan.optional(),
     id_event: z.coerce.number().int().positive().optional(),
+    q: z.string().trim().max(100).optional(),
+    dari: tanggal.optional(),
+    sampai: tanggal.optional(),
+    sort: z.enum(['terbaru', 'terlama']).default('terbaru'),
     ...paginasi,
   });
 
   router.get(`/${basePath}`, ...wajibLogin, validate({ query: listQuery }), async (req, res) => {
-    const { status, id_event, limit, offset } = req.valid.query;
+    const { status, id_event, q, dari, sampai, sort, limit, offset } = req.valid.query;
     const [sqlBatas, paramBatas] = batasan(req.user);
     const where = [`1=1${sqlBatas}`];
     const params = [...paramBatas];
@@ -78,12 +84,29 @@ function buatRouterPersetujuan(cfg) {
       where.push('t.id_event = ?');
       params.push(id_event);
     }
+    if (q) {
+      where.push('(e.nama_event LIKE ? OR e.lokasi LIKE ? OR o.nama LIKE ?)');
+      params.push(`%${q}%`, `%${q}%`, `%${q}%`);
+    }
+    if (dari) {
+      where.push('t.tanggal_pengajuan >= ?');
+      params.push(dari);
+    }
+    if (sampai) {
+      where.push('t.tanggal_pengajuan <= ?');
+      params.push(sampai);
+    }
+    const orderSql = sort === 'terlama' ? `t.tanggal_pengajuan ASC, t.${pk} ASC` : `t.tanggal_pengajuan DESC, t.${pk} DESC`;
     const [countRow] = await db.query(
-      `SELECT COUNT(*) AS total FROM ${table} t JOIN event e ON t.id_event = e.id_event WHERE ${where.join(' AND ')}`,
+      `SELECT COUNT(*) AS total
+       FROM ${table} t
+       JOIN event e ON t.id_event = e.id_event
+       JOIN pengguna o ON e.id_penyelenggara = o.id_pengguna
+       WHERE ${where.join(' AND ')}`,
       params,
     );
     const data = await db.query(
-      `${SELECT} WHERE ${where.join(' AND ')} ORDER BY t.tanggal_pengajuan DESC, t.${pk} DESC LIMIT ? OFFSET ?`,
+      `${SELECT} WHERE ${where.join(' AND ')} ORDER BY ${orderSql} LIMIT ? OFFSET ?`,
       [...params, limit, offset],
     );
     const total = Number(countRow?.total ?? data.length);

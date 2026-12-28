@@ -518,3 +518,44 @@ test('GET /events/:id/tiket membatasi kepemilikan penyelenggara & GET /penyeleng
   assert.equal(panggilan.at(-1).params[0], 2);
   assert.equal(panggilan.at(-1).params[1], '%Andi%');
 });
+
+test('monitoring event staf mendukung filter status_evaluasi=belum dan status_kerja_sama=belum', async () => {
+  stubQuery(() => []);
+  const res = await request(app)
+    .get('/api/events?scope=semua&status_evaluasi=belum&status_kerja_sama=belum')
+    .set('Authorization', T.staf);
+  assert.equal(res.status, 200);
+  assert.match(panggilan.at(-1).sql, /NOT EXISTS \(SELECT 1 FROM data_dampak/);
+  assert.match(panggilan.at(-1).sql, /NOT EXISTS \(SELECT 1 FROM kerja_sama_tiket/);
+});
+
+test('kepala dinas bersifat read-only: ditolak 403 saat memproses kerja sama atau mengubah/menghapus dampak', async () => {
+  assert.equal(
+    (await request(app).patch('/api/kerja-sama/1/proses').set('Authorization', T.kepala).send({ status: 'disetujui' })).status,
+    403,
+  );
+  assert.equal(
+    (await request(app).patch('/api/dampak/1').set('Authorization', T.kepala).send({ jumlah_pengunjung: 100 })).status,
+    403,
+  );
+  assert.equal((await request(app).delete('/api/dampak/1').set('Authorization', T.kepala)).status, 403);
+});
+
+test('GET /api/izin mendukung filter pencarian q, periode pengajuan, dan sorting terlama', async () => {
+  stubQuery(() => []);
+  const res = await request(app)
+    .get('/api/izin?q=ARTJOG&dari=2026-01-01&sampai=2026-12-31&sort=terlama')
+    .set('Authorization', T.staf);
+  assert.equal(res.status, 200);
+  assert.match(panggilan.at(-1).sql, /ORDER BY t\.tanggal_pengajuan ASC/);
+  assert.equal(panggilan.at(-1).params[0], '%ARTJOG%');
+});
+
+test('GET /dashboard/ringkasan-eksekutif mengembalikan tren_pemesanan dan indikator anti double-counting', async () => {
+  stubQuery(() => []);
+  const res = await request(app).get('/api/dashboard/ringkasan-eksekutif').set('Authorization', T.kepala);
+  assert.equal(res.status, 200);
+  assert.ok(Array.isArray(res.body.data.tren_pemesanan));
+  assert.equal(typeof res.body.data.event.total_penyelenggara, 'number');
+  assert.equal(typeof res.body.data.dampak_pariwisata.total_pengunjung_terbaru_per_event, 'number');
+});

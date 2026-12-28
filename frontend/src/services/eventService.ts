@@ -11,6 +11,8 @@ export interface EventListFilters {
   harga_maks?: number;
   status_waktu?: 'akan_datang' | 'berlangsung' | 'selesai';
   status_izin?: ApprovalStatus | 'draft';
+  status_kerja_sama?: ApprovalStatus | 'belum';
+  status_evaluasi?: 'belum' | 'sudah';
   hanya_bisa_dipesan?: 'true' | 'false';
   scope?: 'publik' | 'saya' | 'semua';
   sort?: 'tanggal_asc' | 'tanggal_desc' | 'harga_asc' | 'harga_desc' | 'populer' | 'terbaru';

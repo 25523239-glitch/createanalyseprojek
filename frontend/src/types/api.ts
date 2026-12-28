@@ -85,7 +85,14 @@ export interface IzinItem {
   catatan: string | null;
   tanggal_diproses: string | null;
   nama_event: string;
+  deskripsi?: string | null;
+  lokasi?: string;
+  tanggal_mulai?: string;
+  tanggal_selesai?: string;
+  harga_tiket?: number;
   id_penyelenggara: number;
+  penyelenggara?: string;
+  email_penyelenggara?: string;
   diproses_oleh: string | null;
 }
 
@@ -99,7 +106,14 @@ export interface KerjaSamaItem {
   status: ApprovalStatus;
   tanggal_diproses: string | null;
   nama_event: string;
+  deskripsi?: string | null;
+  lokasi?: string;
+  tanggal_mulai?: string;
+  tanggal_selesai?: string;
+  harga_tiket?: number;
   id_penyelenggara: number;
+  penyelenggara?: string;
+  email_penyelenggara?: string;
   diproses_oleh: string | null;
 }
 
@@ -149,7 +163,26 @@ export interface DataDampakItem {
   persepsi_warga_persen: number | null;
   sumber_data: string;
   nama_event: string;
+  lokasi?: string;
+  tanggal_mulai?: string;
+  tanggal_selesai?: string;
+  penyelenggara?: string;
   pencatat: string;
+}
+
+export interface EventWithoutImpactItem {
+  id_event: number;
+  nama_event: string;
+  lokasi?: string;
+  tanggal_mulai?: string;
+  tanggal_selesai?: string;
+  harga_tiket?: number;
+  id_penyelenggara?: number;
+  penyelenggara?: string;
+  status_izin?: ApprovalStatus | null;
+  sudah_selesai?: boolean;
+  sedang_berlangsung?: boolean;
+  akan_datang?: boolean;
 }
 
 export interface OrganizerSummary {
@@ -199,17 +232,24 @@ export interface OrganizerSummary {
 export interface ExecutiveSummary {
   event: {
     total_event: number;
+    total_penyelenggara?: number;
+    penyelenggara_aktif?: number;
     berizin_disetujui: number;
+    belum_berizin?: number;
+    akan_datang?: number;
     sedang_berlangsung: number;
     sudah_selesai: number;
+    sudah_dievaluasi?: number;
     belum_dievaluasi: number;
   };
   perizinan: {
+    total?: number;
     diajukan: number;
     disetujui: number;
     ditolak: number;
   };
   kerja_sama: {
+    total?: number;
     diajukan: number;
     disetujui: number;
     ditolak: number;
@@ -223,6 +263,8 @@ export interface ExecutiveSummary {
   dampak_pariwisata: {
     jumlah_laporan_dampak: number;
     total_event_terevaluasi: number;
+    jumlah_event_multi_evaluasi?: number;
+    total_pengunjung_terbaru_per_event?: number;
     total_pengunjung_tercatat: number;
     rata_lama_tinggal_hari: number | null;
     rata_pengeluaran_rupiah: number | null;
@@ -238,14 +280,19 @@ export interface ExecutiveSummary {
     harga_tiket: number;
     penyelenggara: string;
     status_izin: ApprovalStatus | null;
+    status_kerja_sama?: ApprovalStatus | null;
     kuota_tiket: number | null;
     tiket_terjual: number;
     nilai_pesanan: number;
+    pengunjung_terbaru?: number | null;
     total_pengunjung: number;
     rata_lama_tinggal: number | null;
     rata_pengeluaran: number | null;
     rata_persepsi_warga: number | null;
     jumlah_laporan_dampak: number;
+    sudah_selesai?: boolean;
+    sedang_berlangsung?: boolean;
+    akan_datang?: boolean;
   }>;
   tren_dampak: Array<{
     id_dampak: number;
@@ -257,5 +304,11 @@ export interface ExecutiveSummary {
     pengeluaran_rata_rata: number;
     persepsi_warga_persen: number | null;
     sumber_data: string;
+  }>;
+  tren_pemesanan?: Array<{
+    tanggal: string;
+    jumlah_transaksi: number;
+    tiket_dipesan: number;
+    nilai_pesanan: number;
   }>;
 }

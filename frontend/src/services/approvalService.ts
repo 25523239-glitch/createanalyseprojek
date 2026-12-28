@@ -1,6 +1,17 @@
 import { apiRequest } from '../lib/apiClient';
 import type { ApiResponse, ApprovalStatus, IzinItem, KerjaSamaItem } from '../types/api';
 
+export interface ApprovalListFilters {
+  status?: ApprovalStatus;
+  id_event?: number;
+  q?: string;
+  dari?: string;
+  sampai?: string;
+  sort?: 'terbaru' | 'terlama';
+  limit?: number;
+  offset?: number;
+}
+
 export const approvalService = {
   submitPermit(eventId: number) {
     return apiRequest<ApiResponse<IzinItem>>(`/events/${eventId}/izin`, {
@@ -9,8 +20,8 @@ export const approvalService = {
     });
   },
 
-  listPermits(filters: { status?: ApprovalStatus; id_event?: number; limit?: number; offset?: number } = {}) {
-    return apiRequest<ApiResponse<IzinItem[]>>('/izin', { query: filters });
+  listPermits(filters: ApprovalListFilters = {}) {
+    return apiRequest<ApiResponse<IzinItem[]>>('/izin', { query: { ...filters } });
   },
 
   getPermit(id: number) {
@@ -31,8 +42,8 @@ export const approvalService = {
     });
   },
 
-  listCooperations(filters: { status?: ApprovalStatus; id_event?: number; limit?: number; offset?: number } = {}) {
-    return apiRequest<ApiResponse<KerjaSamaItem[]>>('/kerja-sama', { query: filters });
+  listCooperations(filters: ApprovalListFilters = {}) {
+    return apiRequest<ApiResponse<KerjaSamaItem[]>>('/kerja-sama', { query: { ...filters } });
   },
 
   getCooperation(id: number) {

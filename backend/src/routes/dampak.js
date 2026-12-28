@@ -29,9 +29,11 @@ const ubahSchema = dasarDampak
   .refine((d) => Object.keys(d).length > 0, { message: 'Kirim minimal satu field yang diubah' });
 
 const SELECT = `
-  SELECT d.*, e.nama_event, p.nama AS pencatat
+  SELECT d.*, e.nama_event, e.lokasi, e.tanggal_mulai, e.tanggal_selesai,
+         org.nama AS penyelenggara, p.nama AS pencatat
   FROM data_dampak d
   JOIN event e ON d.id_event = e.id_event
+  JOIN pengguna org ON e.id_penyelenggara = org.id_pengguna
   JOIN pengguna p ON d.id_pencatat = p.id_pengguna`;
 
 async function ambil(id) {
@@ -41,30 +43,78 @@ async function ambil(id) {
 }
 
 // F3 Daftar event yang belum punya data dampak (Q3). Harus didaftarkan sebelum '/dampak/:id'.
+// Event yang sudah selesai diprioritaskan paling atas agar segera dievaluasi staf.
 router.get('/dampak/event-tanpa-data', ...stafDanKepala, async (req, res) => {
-  const data = await db.query(
-    `SELECT e.id_event, e.nama_event
+  const rows = await db.query(
+    `SELECT e.id_event, e.nama_event, e.lokasi, e.tanggal_mulai, e.tanggal_selesai, e.harga_tiket,
+            e.id_penyelenggara, p.nama AS penyelenggara,
+            (SELECT i.status FROM izin_event i WHERE i.id_event = e.id_event ORDER BY i.id_izin DESC LIMIT 1) AS status_izin,
+            (e.tanggal_selesai < CURDATE()) AS sudah_selesai,
+            (e.tanggal_mulai <= CURDATE() AND e.tanggal_selesai >= CURDATE()) AS sedang_berlangsung,
+            (e.tanggal_mulai > CURDATE()) AS akan_datang
      FROM event e
+     JOIN pengguna p ON e.id_penyelenggara = p.id_pengguna
      LEFT JOIN data_dampak d ON e.id_event = d.id_event
      WHERE d.id_dampak IS NULL
-     ORDER BY e.tanggal_mulai`,
+     ORDER BY (e.tanggal_selesai < CURDATE()) DESC, e.tanggal_selesai DESC, e.tanggal_mulai ASC`,
   );
+  const data = rows.map((r) => ({
+    ...r,
+    sudah_selesai: Boolean(r.sudah_selesai),
+    sedang_berlangsung: Boolean(r.sedang_berlangsung),
+    akan_datang: Boolean(r.akan_datang),
+  }));
   res.json({ data });
 });
 
 router.get(
   '/dampak',
   ...stafDanKepala,
-  validate({ query: z.object({ id_event: z.coerce.number().int().positive().optional(), ...paginasi }) }),
+  validate({
+    query: z.object({
+      id_event: z.coerce.number().int().positive().optional(),
+      q: z.string().trim().max(100).optional(),
+      dari: tanggal.optional(),
+      sampai: tanggal.optional(),
+      ...paginasi,
+    }),
+  }),
   async (req, res) => {
-    const { id_event, limit, offset } = req.valid.query;
-    const klausa = id_event ? 'WHERE d.id_event = ?' : '';
+    const { id_event, q, dari, sampai, limit, offset } = req.valid.query;
+    const where = [];
+    const params = [];
+    if (id_event) {
+      where.push('d.id_event = ?');
+      params.push(id_event);
+    }
+    if (q) {
+      where.push('(e.nama_event LIKE ? OR e.lokasi LIKE ? OR d.sumber_data LIKE ? OR p.nama LIKE ?)');
+      params.push(`%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`);
+    }
+    if (dari) {
+      where.push('d.tanggal_catat >= ?');
+      params.push(dari);
+    }
+    if (sampai) {
+      where.push('d.tanggal_catat <= ?');
+      params.push(sampai);
+    }
+    const klausa = where.length ? `WHERE ${where.join(' AND ')}` : '';
+    const [countRow] = await db.query(
+      `SELECT COUNT(*) AS total
+       FROM data_dampak d
+       JOIN event e ON d.id_event = e.id_event
+       JOIN pengguna p ON d.id_pencatat = p.id_pengguna
+       ${klausa}`,
+      params,
+    );
     const data = await db.query(`${SELECT} ${klausa} ORDER BY d.tanggal_catat DESC, d.id_dampak DESC LIMIT ? OFFSET ?`, [
-      ...(id_event ? [id_event] : []),
+      ...params,
       limit,
       offset,
     ]);
-    res.json({ data, meta: { limit, offset, jumlah: data.length } });
+    const total = Number(countRow?.total ?? data.length);
+    res.json({ data, meta: { limit, offset, jumlah: data.length, total } });
   },
 );
 

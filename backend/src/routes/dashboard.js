@@ -131,16 +131,25 @@ router.get('/dashboard/ringkasan-eksekutif', validate({ query: filterPeriode }),
 
   const [eventRow] = await db.query(
     `SELECT COUNT(*) AS total_event,
+            COUNT(DISTINCT e.id_penyelenggara) AS penyelenggara_aktif,
             SUM(CASE WHEN EXISTS (SELECT 1 FROM izin_event iz WHERE iz.id_event = e.id_event AND iz.status = 'disetujui') THEN 1 ELSE 0 END) AS berizin_disetujui,
+            SUM(CASE WHEN NOT EXISTS (SELECT 1 FROM izin_event iz WHERE iz.id_event = e.id_event AND iz.status = 'disetujui') THEN 1 ELSE 0 END) AS belum_berizin,
+            SUM(CASE WHEN e.tanggal_mulai > CURDATE() THEN 1 ELSE 0 END) AS akan_datang,
             SUM(CASE WHEN e.tanggal_mulai <= CURDATE() AND e.tanggal_selesai >= CURDATE() THEN 1 ELSE 0 END) AS sedang_berlangsung,
             SUM(CASE WHEN e.tanggal_selesai < CURDATE() THEN 1 ELSE 0 END) AS sudah_selesai,
+            SUM(CASE WHEN EXISTS (SELECT 1 FROM data_dampak dd WHERE dd.id_event = e.id_event) THEN 1 ELSE 0 END) AS sudah_dievaluasi,
             SUM(CASE WHEN NOT EXISTS (SELECT 1 FROM data_dampak dd WHERE dd.id_event = e.id_event) THEN 1 ELSE 0 END) AS belum_dievaluasi
      FROM event e ${klausaE}`,
     paramsE,
   );
 
+  const [orgCountRow] = await db.query(
+    "SELECT COUNT(*) AS total_penyelenggara FROM pengguna WHERE peran = 'penyelenggara'",
+  );
+
   const [izinRow] = await db.query(
-    `SELECT SUM(CASE WHEN i.status = 'diajukan' THEN 1 ELSE 0 END) AS diajukan,
+    `SELECT COUNT(*) AS total,
+            SUM(CASE WHEN i.status = 'diajukan' THEN 1 ELSE 0 END) AS diajukan,
             SUM(CASE WHEN i.status = 'disetujui' THEN 1 ELSE 0 END) AS disetujui,
             SUM(CASE WHEN i.status = 'ditolak' THEN 1 ELSE 0 END) AS ditolak
      FROM izin_event i
@@ -150,7 +159,8 @@ router.get('/dashboard/ringkasan-eksekutif', validate({ query: filterPeriode }),
   );
 
   const [kerjaRow] = await db.query(
-    `SELECT SUM(CASE WHEN ks.status = 'diajukan' THEN 1 ELSE 0 END) AS diajukan,
+    `SELECT COUNT(*) AS total,
+            SUM(CASE WHEN ks.status = 'diajukan' THEN 1 ELSE 0 END) AS diajukan,
             SUM(CASE WHEN ks.status = 'disetujui' THEN 1 ELSE 0 END) AS disetujui,
             SUM(CASE WHEN ks.status = 'ditolak' THEN 1 ELSE 0 END) AS ditolak,
             COALESCE(SUM(CASE WHEN ks.status = 'disetujui' THEN ks.jumlah_tiket_diajukan ELSE 0 END), 0) AS total_kuota_disetujui
@@ -184,24 +194,51 @@ router.get('/dashboard/ringkasan-eksekutif', validate({ query: filterPeriode }),
     paramsE,
   );
 
-  const perbandingan_event = await db.query(
+  const perbandingan_event_raw = await db.query(
     `SELECT e.id_event, e.nama_event, e.lokasi, e.tanggal_mulai, e.tanggal_selesai, e.harga_tiket,
             p.nama AS penyelenggara,
             (SELECT i.status FROM izin_event i WHERE i.id_event = e.id_event ORDER BY i.id_izin DESC LIMIT 1) AS status_izin,
+            (SELECT ks.status FROM kerja_sama_tiket ks WHERE ks.id_event = e.id_event ORDER BY ks.id_kerja_sama DESC LIMIT 1) AS status_kerja_sama,
             (SELECT ks.jumlah_tiket_diajukan FROM kerja_sama_tiket ks WHERE ks.id_event = e.id_event AND ks.status = 'disetujui' ORDER BY ks.id_kerja_sama DESC LIMIT 1) AS kuota_tiket,
             COALESCE((SELECT SUM(t.jumlah) FROM tiket t WHERE t.id_event = e.id_event), 0) AS tiket_terjual,
             COALESCE((SELECT SUM(t.jumlah * t.harga_satuan) FROM tiket t WHERE t.id_event = e.id_event), 0) AS nilai_pesanan,
+            (SELECT d.jumlah_pengunjung FROM data_dampak d WHERE d.id_event = e.id_event ORDER BY d.tanggal_catat DESC, d.id_dampak DESC LIMIT 1) AS pengunjung_terbaru,
             COALESCE((SELECT SUM(d.jumlah_pengunjung) FROM data_dampak d WHERE d.id_event = e.id_event), 0) AS total_pengunjung,
             (SELECT ROUND(AVG(d.lama_tinggal_hari), 2) FROM data_dampak d WHERE d.id_event = e.id_event) AS rata_lama_tinggal,
             (SELECT ROUND(AVG(d.pengeluaran_rata_rata), 0) FROM data_dampak d WHERE d.id_event = e.id_event) AS rata_pengeluaran,
             (SELECT ROUND(AVG(d.persepsi_warga_persen), 2) FROM data_dampak d WHERE d.id_event = e.id_event) AS rata_persepsi_warga,
-            (SELECT COUNT(*) FROM data_dampak d WHERE d.id_event = e.id_event) AS jumlah_laporan_dampak
+            (SELECT COUNT(*) FROM data_dampak d WHERE d.id_event = e.id_event) AS jumlah_laporan_dampak,
+            (e.tanggal_selesai < CURDATE()) AS sudah_selesai,
+            (e.tanggal_mulai <= CURDATE() AND e.tanggal_selesai >= CURDATE()) AS sedang_berlangsung,
+            (e.tanggal_mulai > CURDATE()) AS akan_datang
      FROM event e
      JOIN pengguna p ON e.id_penyelenggara = p.id_pengguna
      ${klausaE}
-     ORDER BY total_pengunjung DESC, e.tanggal_mulai ASC`,
+     ORDER BY COALESCE(pengunjung_terbaru, 0) DESC, e.tanggal_mulai ASC`,
     paramsE,
   );
+
+  const perbandingan_event = perbandingan_event_raw.map((row) => ({
+    ...row,
+    kuota_tiket: row.kuota_tiket != null ? Number(row.kuota_tiket) : null,
+    tiket_terjual: Number(row.tiket_terjual ?? 0),
+    nilai_pesanan: Number(row.nilai_pesanan ?? 0),
+    pengunjung_terbaru: row.pengunjung_terbaru != null ? Number(row.pengunjung_terbaru) : null,
+    total_pengunjung: Number(row.total_pengunjung ?? 0),
+    rata_lama_tinggal: row.rata_lama_tinggal != null ? Number(row.rata_lama_tinggal) : null,
+    rata_pengeluaran: row.rata_pengeluaran != null ? Number(row.rata_pengeluaran) : null,
+    rata_persepsi_warga: row.rata_persepsi_warga != null ? Number(row.rata_persepsi_warga) : null,
+    jumlah_laporan_dampak: Number(row.jumlah_laporan_dampak ?? 0),
+    sudah_selesai: Boolean(row.sudah_selesai),
+    sedang_berlangsung: Boolean(row.sedang_berlangsung),
+    akan_datang: Boolean(row.akan_datang),
+  }));
+
+  // Hitung agregasi berbasis snapshot terbaru per event untuk mencegah double counting
+  // apabila satu event memiliki lebih dari satu baris pencatatan evaluasi berkala.
+  const evaluatedEvents = perbandingan_event.filter((ev) => ev.jumlah_laporan_dampak > 0);
+  const totalPengunjungTerbaruPerEvent = evaluatedEvents.reduce((sum, ev) => sum + (ev.pengunjung_terbaru ?? 0), 0);
+  const jumlahEventMultiEvaluasi = evaluatedEvents.filter((ev) => ev.jumlah_laporan_dampak > 1).length;
 
   const tren_dampak = await db.query(
     `SELECT d.id_dampak, d.id_event, e.nama_event, d.tanggal_catat,
@@ -214,21 +251,47 @@ router.get('/dashboard/ringkasan-eksekutif', validate({ query: filterPeriode }),
     paramsE,
   );
 
+  const tren_pemesanan_raw = await db.query(
+    `SELECT DATE_FORMAT(t.tanggal_pesan, '%Y-%m-%d') AS tanggal,
+            COUNT(t.id_tiket) AS jumlah_transaksi,
+            COALESCE(SUM(t.jumlah), 0) AS tiket_dipesan,
+            COALESCE(SUM(t.jumlah * t.harga_satuan), 0) AS nilai_pesanan
+     FROM tiket t
+     JOIN event e ON t.id_event = e.id_event
+     ${klausaE}
+     GROUP BY DATE_FORMAT(t.tanggal_pesan, '%Y-%m-%d')
+     ORDER BY tanggal ASC`,
+    paramsE,
+  );
+  const tren_pemesanan = tren_pemesanan_raw.map((row) => ({
+    tanggal: row.tanggal,
+    jumlah_transaksi: Number(row.jumlah_transaksi ?? 0),
+    tiket_dipesan: Number(row.tiket_dipesan ?? 0),
+    nilai_pesanan: Number(row.nilai_pesanan ?? 0),
+  }));
+
   res.json({
     data: {
       event: {
         total_event: Number(eventRow?.total_event ?? 0),
+        total_penyelenggara: Number(orgCountRow?.total_penyelenggara ?? 0),
+        penyelenggara_aktif: Number(eventRow?.penyelenggara_aktif ?? 0),
         berizin_disetujui: Number(eventRow?.berizin_disetujui ?? 0),
+        belum_berizin: Number(eventRow?.belum_berizin ?? 0),
+        akan_datang: Number(eventRow?.akan_datang ?? 0),
         sedang_berlangsung: Number(eventRow?.sedang_berlangsung ?? 0),
         sudah_selesai: Number(eventRow?.sudah_selesai ?? 0),
+        sudah_dievaluasi: Number(eventRow?.sudah_dievaluasi ?? 0),
         belum_dievaluasi: Number(eventRow?.belum_dievaluasi ?? 0),
       },
       perizinan: {
+        total: Number(izinRow?.total ?? 0),
         diajukan: Number(izinRow?.diajukan ?? 0),
         disetujui: Number(izinRow?.disetujui ?? 0),
         ditolak: Number(izinRow?.ditolak ?? 0),
       },
       kerja_sama: {
+        total: Number(kerjaRow?.total ?? 0),
         diajukan: Number(kerjaRow?.diajukan ?? 0),
         disetujui: Number(kerjaRow?.disetujui ?? 0),
         ditolak: Number(kerjaRow?.ditolak ?? 0),
@@ -242,6 +305,8 @@ router.get('/dashboard/ringkasan-eksekutif', validate({ query: filterPeriode }),
       dampak_pariwisata: {
         jumlah_laporan_dampak: Number(dampakRow?.jumlah_laporan_dampak ?? 0),
         total_event_terevaluasi: Number(dampakRow?.total_event_terevaluasi ?? 0),
+        jumlah_event_multi_evaluasi: jumlahEventMultiEvaluasi,
+        total_pengunjung_terbaru_per_event: totalPengunjungTerbaruPerEvent,
         total_pengunjung_tercatat: Number(dampakRow?.total_pengunjung_tercatat ?? 0),
         rata_lama_tinggal_hari: dampakRow?.rata_lama_tinggal_hari != null ? Number(dampakRow.rata_lama_tinggal_hari) : null,
         rata_pengeluaran_rupiah: dampakRow?.rata_pengeluaran_rupiah != null ? Number(dampakRow.rata_pengeluaran_rupiah) : null,
@@ -251,6 +316,7 @@ router.get('/dashboard/ringkasan-eksekutif', validate({ query: filterPeriode }),
       },
       perbandingan_event,
       tren_dampak,
+      tren_pemesanan,
     },
   });
 });

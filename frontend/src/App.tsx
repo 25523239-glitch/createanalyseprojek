@@ -15,6 +15,7 @@ import { OrganizerEventsPage } from './pages/organizer/OrganizerEventsPage';
 import { OrganizerOrdersPage } from './pages/organizer/OrganizerOrdersPage';
 import { OrganizerPermitsPage } from './pages/organizer/OrganizerPermitsPage';
 import { RolePortalShellPage } from './pages/Phase2ShellPages';
+import { StaffDashboardPage } from './pages/staff/StaffDashboardPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
 import { TicketDetailPage } from './pages/TicketDetailPage';
@@ -124,11 +125,7 @@ export default function App() {
         path="/staf"
         element={
           <ProtectedRoute allowedRoles={['staf']}>
-            <RolePortalShellPage
-              sectionTitle="Dashboard Staf Dinas Pariwisata"
-              sectionDescription="Ringkasan antrean pengajuan izin, kerja sama tiket, dan event menunggu evaluasi dampak."
-              phaseTarget="Phase 5"
-            />
+            <StaffDashboardPage />
           </ProtectedRoute>
         }
       />

@@ -142,6 +142,48 @@ describe('Phase 2 Core Frontend Utilities, Components, Auth & RBAC', () => {
             { status: 200 },
           );
         }
+        if (url.includes('/dashboard/ringkasan-eksekutif')) {
+          return new Response(
+            JSON.stringify({
+              data: {
+                event: {
+                  total_event: 0,
+                  total_penyelenggara: 0,
+                  berizin_disetujui: 0,
+                  belum_berizin: 0,
+                  akan_datang: 0,
+                  sedang_berlangsung: 0,
+                  sudah_selesai: 0,
+                  sudah_dievaluasi: 0,
+                  belum_dievaluasi: 0,
+                },
+                perizinan: { total: 0, diajukan: 0, disetujui: 0, ditolak: 0 },
+                kerja_sama: { total: 0, diajukan: 0, disetujui: 0, ditolak: 0, total_kuota_disetujui: 0 },
+                pemesanan_tiket: { total_transaksi: 0, total_tiket_dipesan: 0, nilai_pesanan_bruto: 0 },
+                dampak_pariwisata: {
+                  jumlah_laporan_dampak: 0,
+                  total_event_terevaluasi: 0,
+                  jumlah_event_multi_evaluasi: 0,
+                  total_pengunjung_terbaru_per_event: 0,
+                  total_pengunjung_tercatat: 0,
+                  rata_lama_tinggal_hari: null,
+                  rata_pengeluaran_rupiah: null,
+                  rata_persepsi_warga_persen: null,
+                  jumlah_survei_persepsi: 0,
+                },
+                perbandingan_event: [],
+                tren_dampak: [],
+                tren_pemesanan: [],
+              },
+            }),
+            { status: 200 },
+          );
+        }
+        if (url.includes('/izin') || url.includes('/kerja-sama') || url.includes('/dampak/event-tanpa-data')) {
+          return new Response(JSON.stringify({ data: [], meta: { limit: 8, offset: 0, jumlah: 0, total: 0 } }), {
+            status: 200,
+          });
+        }
         return new Response(JSON.stringify({ data: { status: 'ok' } }), { status: 200 });
       }),
     );
@@ -154,8 +196,9 @@ describe('Phase 2 Core Frontend Utilities, Components, Auth & RBAC', () => {
     await waitFor(() => {
       expect(screen.getByText(/PORTAL STAF DINAS PARIWISATA/i)).toBeInTheDocument();
     });
-    expect(screen.getByRole('link', { name: /Verifikasi Izin/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Data Dampak/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Manajemen Perizinan/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Data Dampak Pariwisata/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Event Belum Dievaluasi/i })).toBeInTheDocument();
   });
 
   it('berhasil registrasi sebagai penyelenggara dan diarahkan ke portal penyelenggara', async () => {

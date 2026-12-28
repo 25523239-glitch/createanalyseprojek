@@ -1,5 +1,5 @@
 import { apiRequest } from '../lib/apiClient';
-import type { ApiResponse, DataDampakItem } from '../types/api';
+import type { ApiResponse, DataDampakItem, EventWithoutImpactItem } from '../types/api';
 
 export interface ImpactCreatePayload {
   id_event: number;
@@ -11,13 +11,22 @@ export interface ImpactCreatePayload {
   sumber_data?: string;
 }
 
+export interface ImpactListFilters {
+  id_event?: number;
+  q?: string;
+  dari?: string;
+  sampai?: string;
+  limit?: number;
+  offset?: number;
+}
+
 export const impactService = {
   listEventsWithoutData() {
-    return apiRequest<ApiResponse<Array<{ id_event: number; nama_event: string }>>>('/dampak/event-tanpa-data');
+    return apiRequest<ApiResponse<EventWithoutImpactItem[]>>('/dampak/event-tanpa-data');
   },
 
-  list(filters: { id_event?: number; limit?: number; offset?: number } = {}) {
-    return apiRequest<ApiResponse<DataDampakItem[]>>('/dampak', { query: filters });
+  list(filters: ImpactListFilters = {}) {
+    return apiRequest<ApiResponse<DataDampakItem[]>>('/dampak', { query: { ...filters } });
   },
 
   getById(id: number) {
