@@ -15,7 +15,10 @@ import { OrganizerEventsPage } from './pages/organizer/OrganizerEventsPage';
 import { OrganizerOrdersPage } from './pages/organizer/OrganizerOrdersPage';
 import { OrganizerPermitsPage } from './pages/organizer/OrganizerPermitsPage';
 import { RolePortalShellPage } from './pages/Phase2ShellPages';
+import { StaffCooperationsPage } from './pages/staff/StaffCooperationsPage';
 import { StaffDashboardPage } from './pages/staff/StaffDashboardPage';
+import { StaffEventMonitoringPage } from './pages/staff/StaffEventMonitoringPage';
+import { StaffPermitsPage } from './pages/staff/StaffPermitsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
 import { TicketDetailPage } from './pages/TicketDetailPage';
@@ -133,11 +136,7 @@ export default function App() {
         path="/staf/izin"
         element={
           <ProtectedRoute allowedRoles={['staf']}>
-            <RolePortalShellPage
-              sectionTitle="Verifikasi Pengajuan Izin Event"
-              sectionDescription="Tinjau pengajuan izin event dari penyelenggara dan berikan keputusan persetujuan atau penolakan."
-              phaseTarget="Phase 5"
-            />
+            <StaffPermitsPage />
           </ProtectedRoute>
         }
       />
@@ -145,11 +144,7 @@ export default function App() {
         path="/staf/kerja-sama"
         element={
           <ProtectedRoute allowedRoles={['staf']}>
-            <RolePortalShellPage
-              sectionTitle="Verifikasi Kerja Sama Tiket"
-              sectionDescription="Verifikasi pengajuan kuota kerja sama penjualan tiket platform."
-              phaseTarget="Phase 5"
-            />
+            <StaffCooperationsPage />
           </ProtectedRoute>
         }
       />
@@ -157,11 +152,7 @@ export default function App() {
         path="/staf/events"
         element={
           <ProtectedRoute allowedRoles={['staf']}>
-            <RolePortalShellPage
-              sectionTitle="Monitoring Event Terdaftar"
-              sectionDescription="Pantau daftar seluruh event, status perizinan, dan masa pelaksanaan."
-              phaseTarget="Phase 5"
-            />
+            <StaffEventMonitoringPage />
           </ProtectedRoute>
         }
       />
@@ -204,14 +195,26 @@ export default function App() {
         }
       />
       <Route
+        path="/kepala-dinas/event"
+        element={
+          <ProtectedRoute allowedRoles={['kepala']}>
+            <StaffEventMonitoringPage readOnly />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/kepala-dinas/perizinan"
         element={
           <ProtectedRoute allowedRoles={['kepala']}>
-            <RolePortalShellPage
-              sectionTitle="Pemantauan Status Perizinan & Kerja Sama"
-              sectionDescription="Tampilan read-only untuk memantau seluruh status pengajuan izin dan kerja sama tiket."
-              phaseTarget="Phase 5"
-            />
+            <StaffPermitsPage readOnly />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/kepala-dinas/kerja-sama"
+        element={
+          <ProtectedRoute allowedRoles={['kepala']}>
+            <StaffCooperationsPage readOnly />
           </ProtectedRoute>
         }
       />
