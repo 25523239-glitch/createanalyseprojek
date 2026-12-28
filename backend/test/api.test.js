@@ -128,9 +128,12 @@ test('login: salah sandi / email tidak ada / hash palsu seed -> 401 sama', async
   const baris = { id_pengguna: 1, nama: 'A', email: 'a@mail.id', peran: 'wisatawan' };
   for (const rows of [[], [{ ...baris, kata_sandi_hash: hash }], [{ ...baris, kata_sandi_hash: 'hash-01' }]]) {
     stubQuery(() => rows);
-    const res = await request(app).post('/api/auth/login').send({ email: 'a@mail.id', kata_sandi: 'salah-salah' });
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'a@mail.id', kata_sandi: 'salah-salah', peran: 'wisatawan' });
     assert.equal(res.status, 401);
     assert.equal(res.body.error.pesan, 'Email atau kata sandi salah');
+    assert.equal(res.body.data, undefined);
   }
 });
 
@@ -138,12 +141,125 @@ test('login sukses mengembalikan token yang dipakai di /auth/me', async () => {
   const hash = await bcrypt.hash('benar-benar', 4);
   const baris = { id_pengguna: 1, nama: 'A', email: 'a@mail.id', peran: 'wisatawan', kata_sandi_hash: hash };
   stubQuery(() => [baris]);
-  const login = await request(app).post('/api/auth/login').send({ email: 'a@mail.id', kata_sandi: 'benar-benar' });
+  const login = await request(app)
+    .post('/api/auth/login')
+    .send({ email: 'a@mail.id', kata_sandi: 'benar-benar', peran: 'wisatawan' });
   assert.equal(login.status, 200);
   const me = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${login.body.data.token}`);
   assert.equal(me.status, 200);
   assert.equal(me.body.data.email, 'a@mail.id');
   assert.equal(JSON.stringify(me.body).includes('hash'), false);
+});
+
+// Login wajib mencocokkan portal (peran) yang dipilih dengan peran akun di database.
+const PERAN_PORTAL = ['wisatawan', 'penyelenggara', 'staf', 'kepala'];
+
+test('login: matriks 16 kombinasi akun x portal, hanya 4 yang cocok berhasil dan 12 lainnya 403 ROLE_MISMATCH', async () => {
+  const hash = await bcrypt.hash('benar-benar', 4);
+  let berhasil = 0;
+  let ditolak = 0;
+  for (const peranAkun of PERAN_PORTAL) {
+    const baris = {
+      id_pengguna: 10 + PERAN_PORTAL.indexOf(peranAkun),
+      nama: `Akun ${peranAkun}`,
+      email: `${peranAkun}@mail.id`,
+      peran: peranAkun,
+      kata_sandi_hash: hash,
+    };
+    for (const peranPortal of PERAN_PORTAL) {
+      stubQuery(() => [baris]);
+      const res = await request(app)
+        .post('/api/auth/login')
+        .send({ email: baris.email, kata_sandi: 'benar-benar', peran: peranPortal });
+      const label = `akun ${peranAkun} + portal ${peranPortal}`;
+      if (peranAkun === peranPortal) {
+        assert.equal(res.status, 200, label);
+        assert.equal(res.body.data.pengguna.peran, peranAkun, label);
+        assert.ok(res.body.data.token, label);
+        berhasil += 1;
+      } else {
+        assert.equal(res.status, 403, label);
+        assert.equal(res.body.error.kode, 'ROLE_MISMATCH', label);
+        assert.equal(
+          res.body.error.pesan,
+          'Akun Anda tidak sesuai dengan portal yang dipilih. Silakan pilih portal yang sesuai dengan peran akun Anda.',
+          label,
+        );
+        // Login yang ditolak tidak boleh menghasilkan JWT atau data pengguna sama sekali.
+        assert.equal(res.body.data, undefined, label);
+        assert.equal(JSON.stringify(res.body).includes('token'), false, label);
+        assert.equal(JSON.stringify(res.body).includes(peranAkun), false, `${label}: tidak membocorkan peran akun`);
+        ditolak += 1;
+      }
+    }
+  }
+  assert.equal(berhasil, 4);
+  assert.equal(ditolak, 12);
+});
+
+test('login: peran di JWT berasal dari database, bukan dari body request', async () => {
+  const hash = await bcrypt.hash('benar-benar', 4);
+  const baris = { id_pengguna: 4, nama: 'Rani', email: 'rani@dinpar.id', peran: 'staf', kata_sandi_hash: hash };
+  stubQuery(() => [baris]);
+  const res = await request(app)
+    .post('/api/auth/login')
+    .send({ email: 'rani@dinpar.id', kata_sandi: 'benar-benar', peran: 'staf', peran_db: 'kepala', id_pengguna: 6 });
+  assert.equal(res.status, 200);
+  const payload = JSON.parse(Buffer.from(res.body.data.token.split('.')[1], 'base64url').toString('utf8'));
+  assert.equal(payload.peran, 'staf');
+  assert.equal(payload.sub, '4');
+});
+
+test('login: kredensial salah dengan portal apa pun selalu 401 tanpa membocorkan peran akun', async () => {
+  const hash = await bcrypt.hash('benar-benar', 4);
+  const baris = { id_pengguna: 4, nama: 'Rani', email: 'rani@dinpar.id', peran: 'staf', kata_sandi_hash: hash };
+  for (const peranPortal of PERAN_PORTAL) {
+    stubQuery(() => [baris]);
+    const salahSandi = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'rani@dinpar.id', kata_sandi: 'sandi-salah-1', peran: peranPortal });
+    assert.equal(salahSandi.status, 401, `sandi salah + ${peranPortal}`);
+    assert.equal(salahSandi.body.error.kode, 'LOGIN_GAGAL');
+    assert.notEqual(salahSandi.body.error.kode, 'ROLE_MISMATCH');
+
+    stubQuery(() => []);
+    const emailSalah = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'tidak-ada@dinpar.id', kata_sandi: 'benar-benar', peran: peranPortal });
+    assert.equal(emailSalah.status, 401, `email salah + ${peranPortal}`);
+    assert.equal(emailSalah.body.error.kode, 'LOGIN_GAGAL');
+  }
+});
+
+test('login: peran kosong, hilang, atau tidak valid -> 400 sebelum query database', async () => {
+  const kasus = [
+    { label: 'peran hilang', body: { email: 'a@mail.id', kata_sandi: 'benar-benar' } },
+    { label: 'peran string kosong', body: { email: 'a@mail.id', kata_sandi: 'benar-benar', peran: '' } },
+    { label: 'peran null', body: { email: 'a@mail.id', kata_sandi: 'benar-benar', peran: null } },
+    { label: 'peran admin (tidak ada)', body: { email: 'a@mail.id', kata_sandi: 'benar-benar', peran: 'admin' } },
+    { label: 'peran kapital', body: { email: 'a@mail.id', kata_sandi: 'benar-benar', peran: 'STAF' } },
+    { label: 'peran bukan string', body: { email: 'a@mail.id', kata_sandi: 'benar-benar', peran: 123 } },
+  ];
+  for (const { label, body } of kasus) {
+    const res = await request(app).post('/api/auth/login').send(body);
+    assert.equal(res.status, 400, label);
+    assert.equal(res.body.error.kode, 'VALIDASI_GAGAL', label);
+    assert.equal(res.body.data, undefined, label);
+  }
+  assert.equal(panggilan.length, 0, 'tidak ada query database untuk request yang gagal validasi');
+});
+
+test('login yang ditolak ROLE_MISMATCH tidak menghasilkan token yang bisa dipakai ke /auth/me', async () => {
+  const hash = await bcrypt.hash('benar-benar', 4);
+  const baris = { id_pengguna: 6, nama: 'Hartono', email: 'hartono@dinpar.id', peran: 'kepala', kata_sandi_hash: hash };
+  stubQuery(() => [baris]);
+  const res = await request(app)
+    .post('/api/auth/login')
+    .send({ email: 'hartono@dinpar.id', kata_sandi: 'benar-benar', peran: 'staf' });
+  assert.equal(res.status, 403);
+  assert.equal(res.body.data?.token, undefined);
+  const me = await request(app).get('/api/auth/me');
+  assert.equal(me.status, 401);
 });
 
 test('buat event: tanggal selesai sebelum mulai & format salah -> 400', async () => {
@@ -490,7 +606,7 @@ test('rate limiter mengembalikan 429 saat batas percobaan terlampaui', async () 
     last = await request(app)
       .post('/api/auth/login')
       .set('x-test-rate-limit', '1')
-      .send({ email: 'tidakada@mail.id', kata_sandi: 'x' });
+      .send({ email: 'tidakada@mail.id', kata_sandi: 'x', peran: 'wisatawan' });
   }
   assert.equal(last.status, 429);
   assert.equal(last.body.error.kode, 'TERLALU_BANYAK_PERMINTAAN');

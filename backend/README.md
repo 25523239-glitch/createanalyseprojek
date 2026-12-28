@@ -21,7 +21,7 @@ Perlu MySQL 8.0.16+ (atau MariaDB 10.2+) agar `CHECK` ditegakkan.
 ## Konvensi
 
 - Awalan `/api`, body JSON. Sukses: `{ "data": ..., "meta"?: ... }`. Gagal: `{ "error": { "kode", "pesan", "detail"? } }`.
-- Autentikasi: `Authorization: Bearer <token>` dari `/auth/login` atau `/auth/register`.
+- Autentikasi: `Authorization: Bearer <token>` dari `/auth/login` atau `/auth/register`. `/auth/login` mewajibkan field `peran` (portal yang dipilih) dan menolaknya dengan 403 `ROLE_MISMATCH` bila tidak sama dengan peran akun di database. Peran pada token selalu berasal dari database.
 - Daftar mendukung `limit` (1-100, bawaan 50) dan `offset`.
 - Status: 400 validasi, 401 belum login, 403 peran/kepemilikan salah, 404 tidak ada, 409 konflik (duplikat, sudah diproses, masih dirujuk).
 
@@ -42,7 +42,7 @@ Perlu MySQL 8.0.16+ (atau MariaDB 10.2+) agar `CHECK` ditegakkan.
 |---|---|---|---|
 | GET | `/health` | publik | cek hidup |
 | POST | `/auth/register` | publik | `nama, email, kata_sandi (min 8), peran?` |
-| POST | `/auth/login` | publik | `email, kata_sandi` |
+| POST | `/auth/login` | publik | `email, kata_sandi, peran` (wajib: `wisatawan\|penyelenggara\|staf\|kepala`, portal yang dipilih). 401 `LOGIN_GAGAL` bila email/sandi salah, 403 `ROLE_MISMATCH` bila kredensial valid tetapi portal tidak sesuai peran akun, 400 bila `peran` kosong/tidak valid |
 | GET | `/auth/me` | login | profil dari token |
 | GET | `/events` | publik | F1 kalender (Q1). Filter `q, id_penyelenggara, dari, sampai` |
 | GET | `/events/:id` | publik | detail event |

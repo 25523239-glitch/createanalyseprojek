@@ -24,9 +24,15 @@ const registerSchema = z.object({
   peran: z.enum(['penyelenggara', 'wisatawan']).default('wisatawan'),
 });
 
+// Portal yang dipilih di halaman login wajib dikirim. Nilai ini HANYA dipakai untuk mencocokkan
+// akun dengan portal; hak akses tetap diambil dari kolom pengguna.peran di database.
+const PERAN_LOGIN = ['wisatawan', 'penyelenggara', 'staf', 'kepala'];
 const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
   kata_sandi: z.string().min(1).max(72),
+  peran: z.enum(PERAN_LOGIN, {
+    error: 'Peran portal wajib diisi: wisatawan, penyelenggara, staf, atau kepala',
+  }),
 });
 
 const updateProfileSchema = z
@@ -57,7 +63,7 @@ router.post('/auth/register', authLimiter, validate({ body: registerSchema }), a
 });
 
 router.post('/auth/login', authLimiter, validate({ body: loginSchema }), async (req, res) => {
-  const { email, kata_sandi } = req.valid.body;
+  const { email, kata_sandi, peran } = req.valid.body;
   const [pengguna] = await db.query('SELECT * FROM pengguna WHERE email = ?', [email]);
   let cocok = false;
   if (pengguna) {
@@ -67,7 +73,19 @@ router.post('/auth/login', authLimiter, validate({ body: loginSchema }), async (
       cocok = false;
     }
   }
+  // 1) Kredensial dulu. Peran akun tidak boleh terungkap sebelum email dan kata sandi terverifikasi.
   if (!cocok) throw new HttpError(401, 'Email atau kata sandi salah', 'LOGIN_GAGAL');
+
+  // 2) Portal yang dipilih harus sama dengan peran akun di database. Token belum dibuat pada titik ini.
+  if (pengguna.peran !== peran) {
+    throw new HttpError(
+      403,
+      'Akun Anda tidak sesuai dengan portal yang dipilih. Silakan pilih portal yang sesuai dengan peran akun Anda.',
+      'ROLE_MISMATCH',
+    );
+  }
+
+  // 3) Peran pada JWT selalu berasal dari baris database, bukan dari body request.
   res.json({ data: { pengguna: publik(pengguna), token: signToken(pengguna) } });
 });
 

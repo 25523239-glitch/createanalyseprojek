@@ -4,6 +4,17 @@ Catatan perubahan pengembangan aplikasi full-stack **EventJogja — Sistem Manaj
 
 ---
 
+## [Hotfix] — Validasi Login Berbasis Peran / Portal (`fix/role-based-login`)
+
+### Fixed
+- **Validasi Peran Saat Autentikasi (`POST /api/auth/login`)**: Menambahkan parameter wajib `peran` (`wisatawan` | `penyelenggara` | `staf` | `kepala`) pada skema login backend (`backend/src/routes/auth.js`). Setelah email dan kata sandi terverifikasi (`401 LOGIN_GAGAL` generik bila salah agar tidak membocorkan peran akun), backend mencocokkan portal yang dipilih dengan `pengguna.peran` di database dan menolak ketidakcocokan dengan HTTP `403 ROLE_MISMATCH` **sebelum** membuat JWT. Klaim `peran` di JWT tetap selalu diambil dari baris database.
+- **Validasi Portal & Penanganan State di Halaman Login (`LoginPage.tsx`, `AuthContext.tsx`, `authService.ts`)**: Mengirim peran tab/subtab aktif (`Wisatawan`, `Penyelenggara Event`, `Dinas Pariwisata` → `Staf Dinas` / `Kepala Dinas`), menampilkan pesan peringatan inline `Portal Tidak Sesuai` tanpa menyimpan token atau mengalihkan halaman saat `ROLE_MISMATCH`, mempertahankan email sambil mengosongkan kata sandi, membersihkan error & kata sandi ketika berpindah tab/subtab, serta membatalkan respons login usang (*stale request*).
+
+### Added
+- **Pengujian Otomatis Matriks 16 Kombinasi Role**: Menambahkan 5 skenario tes API baru di `backend/test/api.test.js` (total **50/50** lulus) serta suite tes unit frontend `frontend/src/test/login-role.test.tsx` (total **30/30** lulus).
+
+---
+
 ## [Phase 6] — UI/UX Refinement, Responsive Design, Accessibility & Performance (`feat/ui-improvements`)
 
 ### Added

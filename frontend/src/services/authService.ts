@@ -1,11 +1,13 @@
 import { apiRequest } from '../lib/apiClient';
-import type { ApiResponse, AuthResponse, User } from '../types/api';
+import type { ApiResponse, AuthResponse, User, UserRole } from '../types/api';
 
 export const authService = {
-  login(email: string, kata_sandi: string) {
+  // `peran` adalah portal yang dipilih pengguna. Backend mencocokkannya dengan peran akun di database
+  // dan menjawab 403 ROLE_MISMATCH bila tidak sama. Nilai ini bukan sumber hak akses.
+  login(email: string, kata_sandi: string, peran: UserRole) {
     return apiRequest<ApiResponse<AuthResponse>>('/auth/login', {
       method: 'POST',
-      body: { email, kata_sandi },
+      body: { email, kata_sandi, peran },
       skipAuth: true,
     });
   },

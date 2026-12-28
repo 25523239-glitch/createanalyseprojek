@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Info } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { PublicLayout } from '../components/layout/PublicLayout';
@@ -9,10 +9,30 @@ import { Tabs } from '../components/ui/NavigationWidgets';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { ApiError } from '../lib/apiClient';
+import type { UserRole } from '../types/api';
 import { getHomePathForRole, getRoleLabel } from '../utils/format';
 
 type LoginPortalTab = 'wisatawan' | 'penyelenggara' | 'dinas';
 type DinasSubRole = 'staf' | 'kepala';
+
+// Portal yang dipilih pengguna dipetakan ke peran yang dikirim ke backend.
+function resolvePortalRole(tab: LoginPortalTab, dinasSubRole: DinasSubRole): UserRole {
+  return tab === 'dinas' ? dinasSubRole : tab;
+}
+
+function tabFromParam(param: string | null): LoginPortalTab {
+  if (param === 'portal') return 'penyelenggara';
+  if (param === 'dinas') return 'dinas';
+  return 'wisatawan';
+}
+
+function isRedirectAllowedForRole(path: string, peran: UserRole): boolean {
+  if (!path.startsWith('/') || path.startsWith('//')) return false;
+  if (path === '/penyelenggara' || path.startsWith('/penyelenggara/')) return peran === 'penyelenggara';
+  if (path === '/staf' || path.startsWith('/staf/')) return peran === 'staf';
+  if (path === '/kepala-dinas' || path.startsWith('/kepala-dinas/')) return peran === 'kepala';
+  return true;
+}
 
 export function LoginPage() {
   const { user, login, logout, sessionExpired, clearSessionExpired } = useAuth();
@@ -20,37 +40,61 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const initialTab: LoginPortalTab =
-    searchParams.get('tab') === 'portal'
-      ? 'penyelenggara'
-      : searchParams.get('tab') === 'dinas'
-        ? 'dinas'
-        : 'wisatawan';
-
-  const [tab, setTab] = useState<LoginPortalTab>(initialTab);
+  const [tab, setTab] = useState<LoginPortalTab>(() => tabFromParam(searchParams.get('tab')));
   const [dinasSubRole, setDinasSubRole] = useState<DinasSubRole>('staf');
   const [email, setEmail] = useState('');
   const [kataSandi, setKataSandi] = useState('');
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; kataSandi?: string }>({});
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [errorTitle, setErrorTitle] = useState<string | null>(null);
+
+  // Setiap percobaan login diberi nomor. Respons milik percobaan lama diabaikan setelah portal diganti.
+  const attemptRef = useRef(0);
 
   useEffect(() => {
     document.title = 'Masuk Akun | EventJogja';
   }, []);
 
+  const paramTab = searchParams.get('tab');
+  const prevParamTabRef = useRef(paramTab);
+
   useEffect(() => {
-    const paramTab = searchParams.get('tab');
-    if (paramTab === 'portal') setTab('penyelenggara');
-    else if (paramTab === 'dinas') setTab('dinas');
-    else if (paramTab === 'wisatawan') setTab('wisatawan');
-  }, [searchParams]);
+    if (prevParamTabRef.current === paramTab) return;
+    prevParamTabRef.current = paramTab;
+    if (paramTab === 'portal' || paramTab === 'dinas' || paramTab === 'wisatawan' || paramTab === null) {
+      changePortal(tabFromParam(paramTab));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paramTab]);
 
   const redirectParam = searchParams.get('redirect');
 
+  // Berpindah portal/sub-peran selalu mengosongkan kata sandi dan pesan galat, serta membatalkan respons yang sedang menunggu.
+  function resetPortalState() {
+    attemptRef.current += 1;
+    setSubmitting(false);
+    setErrorMsg(null);
+    setErrorTitle(null);
+    setFieldErrors({});
+    setKataSandi('');
+  }
+
+  function changePortal(nextTab: LoginPortalTab) {
+    setTab(nextTab);
+    resetPortalState();
+  }
+
+  function changeDinasSubRole(nextRole: DinasSubRole) {
+    setDinasSubRole(nextRole);
+    resetPortalState();
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (submitting) return;
     setErrorMsg(null);
+    setErrorTitle(null);
     const nextErrors: { email?: string; kataSandi?: string } = {};
     const trimmedEmail = email.trim();
 
@@ -61,28 +105,40 @@ export function LoginPage() {
     setFieldErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
+    const peranPortal = resolvePortalRole(tab, dinasSubRole);
+    attemptRef.current += 1;
+    const attemptId = attemptRef.current;
+    const isCurrent = () => attemptRef.current === attemptId;
+
     setSubmitting(true);
     try {
-      const pengguna = await login(trimmedEmail, kataSandi);
+      const pengguna = await login(trimmedEmail, kataSandi, peranPortal, { isCurrent });
+      if (!pengguna || !isCurrent()) return;
       clearSessionExpired();
       showToast({
         title: `Selamat datang, ${pengguna.nama}`,
         message: `Masuk sebagai ${getRoleLabel(pengguna.peran)}.`,
         variant: 'success',
       });
-      if (redirectParam && redirectParam.startsWith('/')) {
+      if (redirectParam && isRedirectAllowedForRole(redirectParam, pengguna.peran)) {
         navigate(redirectParam, { replace: true });
       } else {
         navigate(getHomePathForRole(pengguna.peran), { replace: true });
       }
     } catch (err) {
+      if (!isCurrent()) return;
       if (err instanceof ApiError) {
+        if (err.kode === 'ROLE_MISMATCH') {
+          // Email dipertahankan agar pengguna cukup memilih portal yang benar, kata sandi dikosongkan.
+          setErrorTitle('Portal Tidak Sesuai');
+          setKataSandi('');
+        }
         setErrorMsg(err.message);
       } else {
         setErrorMsg('Gagal masuk. Silakan coba lagi.');
       }
     } finally {
-      setSubmitting(false);
+      if (isCurrent()) setSubmitting(false);
     }
   }
 
@@ -146,10 +202,8 @@ export function LoginPage() {
                 ariaLabel="Pilih jenis portal masuk"
                 className="mt-2.5"
                 activeId={tab}
-                onChange={(nextTab) => {
-                  setTab(nextTab);
-                  setErrorMsg(null);
-                }}
+                disabled={submitting}
+                onChange={changePortal}
                 items={[
                   { id: 'wisatawan', label: 'Wisatawan' },
                   { id: 'penyelenggara', label: 'Penyelenggara Event' },
@@ -176,8 +230,10 @@ export function LoginPage() {
                   <div className="flex items-center gap-4 text-sm">
                     <button
                       type="button"
-                      onClick={() => setDinasSubRole('staf')}
-                      className={`cursor-pointer pb-1 font-semibold transition-colors ${
+                      aria-pressed={dinasSubRole === 'staf'}
+                      disabled={submitting}
+                      onClick={() => changeDinasSubRole('staf')}
+                      className={`cursor-pointer pb-1 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                         dinasSubRole === 'staf'
                           ? 'border-b-2 border-[#1F3A2E] text-[#1F3A2E]'
                           : 'text-[#5A6860] hover:text-[#16261F]'
@@ -187,8 +243,10 @@ export function LoginPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setDinasSubRole('kepala')}
-                      className={`cursor-pointer pb-1 font-semibold transition-colors ${
+                      aria-pressed={dinasSubRole === 'kepala'}
+                      disabled={submitting}
+                      onClick={() => changeDinasSubRole('kepala')}
+                      className={`cursor-pointer pb-1 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                         dinasSubRole === 'kepala'
                           ? 'border-b-2 border-[#1F3A2E] text-[#1F3A2E]'
                           : 'text-[#5A6860] hover:text-[#16261F]'
@@ -201,7 +259,7 @@ export function LoginPage() {
                     <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8B672D]" aria-hidden="true" />
                     <span>
                       {dinasSubRole === 'kepala'
-                        ? 'Akses eksekutif Dashboard Evaluasi Dampak & pemantauan perizinan (read-only). Pengalihan portal mengikuti peran akun terdaftar.'
+                        ? 'Akses eksekutif Dashboard Evaluasi Dampak & pemantauan perizinan (read-only). Gunakan akun Kepala Dinas pada portal ini.'
                         : 'Akses verifikasi pengajuan izin, kerja sama tiket, dan pencatatan data dampak pariwisata.'}
                     </span>
                   </p>
@@ -214,6 +272,7 @@ export function LoginPage() {
                     role="alert"
                     className="rounded-xl border border-[#F3C6C1] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-medium text-[#8C392F]"
                   >
+                    {errorTitle && <p className="mb-0.5 text-sm font-bold">{errorTitle}</p>}
                     {errorMsg}
                   </div>
                 )}

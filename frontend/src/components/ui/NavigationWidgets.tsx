@@ -134,6 +134,7 @@ export function Tabs<T extends string>({
   ariaLabel,
   variant = 'pill',
   className = '',
+  disabled = false,
 }: {
   items: readonly TabOption<T>[];
   activeId: T;
@@ -141,12 +142,14 @@ export function Tabs<T extends string>({
   ariaLabel: string;
   variant?: 'pill' | 'segmented';
   className?: string;
+  disabled?: boolean;
 }) {
   const listRef = useRef<HTMLDivElement>(null);
 
   function handleKeyDown(e: React.KeyboardEvent, idx: number) {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();
+    if (disabled) return;
     const dir = e.key === 'ArrowRight' ? 1 : -1;
     const nextIdx = (idx + dir + items.length) % items.length;
     onChange(items[nextIdx].id);
@@ -174,6 +177,7 @@ export function Tabs<T extends string>({
             role="tab"
             aria-selected={active}
             tabIndex={active ? 0 : -1}
+            disabled={disabled}
             onClick={() => onChange(item.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
             className={

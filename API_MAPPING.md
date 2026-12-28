@@ -16,7 +16,7 @@ Dokumen ini memetakan seluruh endpoint REST API yang tersedia di `backend/src/ro
 |---|---|---|---|---|---|
 | `GET` | `/api/health` | Publik | — | `200` `{ data: { status: "ok" } }` | Siap |
 | `POST` | `/api/auth/register` | Publik | `{ nama (1..100), email (max 100, lowercase), kata_sandi (8..72), peran?: "wisatawan"\|"penyelenggara" }` | `201` `{ data: { pengguna, token } }`, `400`, `409` (email duplikat) | `staf`/`kepala` ditolak (`400`) |
-| `POST` | `/api/auth/login` | Publik | `{ email, kata_sandi (1..72) }` | `200` `{ data: { pengguna, token } }`, `400`, `401` | Belum ada rate limiter |
+| `POST` | `/api/auth/login` | Publik | `{ email, kata_sandi (1..72), peran: "wisatawan"\|"penyelenggara"\|"staf"\|"kepala" }` (`peran` = portal yang dipilih, **wajib**) | `200` `{ data: { pengguna, token } }`, `400` (`peran` kosong/tidak valid), `401 LOGIN_GAGAL` (email/sandi salah, pesan generik), `403 ROLE_MISMATCH` (kredensial valid tetapi portal tidak sesuai peran akun di database) | Token dibuat hanya setelah kredensial **dan** peran cocok. Peran JWT selalu dari database. |
 | `GET` | `/api/auth/me` | Login (semua peran) | — | `200` `{ data: { id_pengguna, nama, email, peran } }`, `401` | Belum ada `PATCH /api/auth/me` untuk edit profil |
 
 ### 1.2 Manajemen Event (`routes/events.js`)

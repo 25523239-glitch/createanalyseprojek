@@ -1,7 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { getStoredToken, onUnauthorized, setStoredToken } from '../lib/apiClient';
+import { ApiError, getStoredToken, onUnauthorized, setStoredToken } from '../lib/apiClient';
 import { authService } from '../services/authService';
-import type { User } from '../types/api';
+import type { User, UserRole } from '../types/api';
+
+interface LoginOptions {
+  // Dipanggil setelah respons diterima. Bila false (mis. pengguna sudah berpindah portal), sesi tidak dibuat.
+  isCurrent?: () => boolean;
+}
 
 interface AuthContextValue {
   user: User | null;
@@ -9,7 +14,7 @@ interface AuthContextValue {
   sessionExpired: boolean;
   justLoggedOut: boolean;
   clearSessionExpired: () => void;
-  login: (email: string, kataSandi: string) => Promise<User>;
+  login: (email: string, kataSandi: string, peran: UserRole, options?: LoginOptions) => Promise<User | null>;
   register: (payload: {
     nama: string;
     email: string;
@@ -64,8 +69,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [justLoggedOut]);
 
-  const login = useCallback(async (email: string, kataSandi: string) => {
-    const res = await authService.login(email, kataSandi);
+  const login = useCallback(async (email: string, kataSandi: string, peran: UserRole, options?: LoginOptions) => {
+    const res = await authService.login(email, kataSandi, peran);
+
+    // Lapisan pertahanan tambahan: token tidak pernah disimpan bila peran akun berbeda dari portal yang dipilih.
+    if (res.data.pengguna.peran !== peran) {
+      throw new ApiError(
+        403,
+        'Akun Anda tidak sesuai dengan portal yang dipilih. Silakan pilih portal yang sesuai dengan peran akun Anda.',
+        'ROLE_MISMATCH',
+      );
+    }
+    // Respons usang (portal sudah diganti saat menunggu) tidak boleh membuat sesi atau mengalihkan halaman.
+    if (options?.isCurrent && !options.isCurrent()) {
+      return null;
+    }
+
     setStoredToken(res.data.token);
     setUser(res.data.pengguna);
     setSessionExpired(false);
