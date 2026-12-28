@@ -40,12 +40,13 @@ Keterangan status: `[x]` Selesai · `[ ]` Belum dikerjakan · `[-]` Ditunda / Ba
 - [x] Halaman Login, Registrasi, Profil Pengguna, Edit Profil, dan Logout (selesai di Phase 2 & terverifikasi E2E di Phase 3).
 
 ## Phase 4 — Fitur Penyelenggara Event
-- [ ] Dashboard Penyelenggara (ringkasan jumlah event, pemesanan tiket, statistik event).
-- [ ] Daftar event milik penyelenggara + filter & status lifecycle.
-- [ ] Tambah, Edit, Detail, dan Hapus event (sesuai aturan `ON DELETE RESTRICT` & kepemilikan).
-- [ ] Form & riwayat pengajuan izin event + tracking status & catatan penolakan.
-- [ ] Form pengajuan & tracking status kerja sama tiket.
-- [ ] Daftar pemesan tiket per event (`GET /api/events/:id/tiket`) & Profil penyelenggara.
+- [x] Dashboard Penyelenggara (ringkasan jumlah event mendatang/selesai, perizinan, pemesanan tiket, nilai pemesanan bruto, grafik pemesanan aktual, event terbaru, aktivitas pengajuan terbaru, quick action).
+- [x] Navigasi sidebar penyelenggara lengkap (Dashboard, Event Saya, Tambah Event, Pengajuan Izin, Kerja Sama Tiket, Data Pemesan, Profil Saya, Logout) dengan active state, collapsed sidebar desktop, mobile drawer, dan breadcrumb.
+- [x] Daftar event milik penyelenggara (`GET /api/events?scope=saya`) termasuk draft/diajukan/ditolak/disetujui dengan pencarian, filter status izin/waktu/tanggal, sorting, pagination, dan status lifecycle.
+- [x] Tambah, Edit, Detail, dan Hapus event (validasi per field, harga ≥ 0, urutan tanggal, pencegahan double submit, konfirmasi form belum disimpan, dan penanganan HTTP 409 `ON DELETE RESTRICT`).
+- [x] Form & riwayat pengajuan izin event (`POST /api/events/:id/izin`, `GET /api/izin`, `GET /api/izin/:id`), tracking status, catatan penolakan, pencegahan pengajuan ganda, dan pengajuan ulang setelah ditolak.
+- [x] Form pengajuan & tracking status kerja sama tiket (`POST /api/events/:id/kerja-sama`, `GET /api/kerja-sama`, `GET /api/kerja-sama/:id`) dengan validasi kuota > 0 dan filter status.
+- [x] Monitoring data pemesan tiket per event & lintas event milik sendiri (`GET /api/events/:id/tiket`, `GET /api/penyelenggara/tiket`, `GET /api/tiket/:id`) dengan pencarian, filter tanggal, sorting, pagination, detail modal, tanpa klaim status pembayaran palsu, serta Profil Penyelenggara & Logout.
 
 ## Phase 5 — Fitur Staf & Kepala Dinas Pariwisata
 - [ ] Dashboard Staf Dinas.
