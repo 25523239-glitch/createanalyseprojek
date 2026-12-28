@@ -11,6 +11,13 @@ const folder = path.resolve(__dirname, '..', '..', 'docs', 'erd');
 const berkasSkema = path.join(folder, '01_skema (1).sql');
 const berkasData = path.join(folder, '02_data.sql');
 
+function sesuaikanNamaDb(sql) {
+  if (!config.db.database || config.db.database === 'event_wisata') return sql;
+  const aman = config.db.database.replace(/[^a-zA-Z0-9_]/g, '');
+  if (!aman) throw new Error('DB_NAME tidak valid');
+  return sql.replace(/\bevent_wisata\b/g, aman);
+}
+
 async function main() {
   const reset = process.argv.includes('--reset');
   const tanpaData = process.argv.includes('--no-data');
@@ -32,11 +39,11 @@ async function main() {
       console.log(`Menghapus database ${config.db.database} ...`);
       await conn.query('DROP DATABASE IF EXISTS ??', [config.db.database]);
     }
-    console.log('Menjalankan skema ...');
-    await conn.query(fs.readFileSync(berkasSkema, 'utf8'));
+    console.log(`Menjalankan skema pada database ${config.db.database} ...`);
+    await conn.query(sesuaikanNamaDb(fs.readFileSync(berkasSkema, 'utf8')));
     if (!tanpaData) {
       console.log('Memasukkan data contoh ...');
-      await conn.query(fs.readFileSync(berkasData, 'utf8'));
+      await conn.query(sesuaikanNamaDb(fs.readFileSync(berkasData, 'utf8')));
     }
     console.log('Selesai.');
   } finally {

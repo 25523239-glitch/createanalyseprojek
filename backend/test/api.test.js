@@ -289,7 +289,7 @@ test('pesan tiket: jumlah tidak valid -> 400', async () => {
   }
 });
 
-test('pesan tiket: event tidak ada 404, selesai 409, belum berizin 409', async () => {
+test('pesan tiket: event tidak ada 404, selesai 409, belum berizin 409, belum kerja sama 409, kuota habis 409', async () => {
   const kirim = () => request(app).post('/api/tiket').set('Authorization', T.wisatawan).send({ id_event: 1, jumlah: 2 });
 
   stubTransaksi(() => []);
@@ -299,24 +299,62 @@ test('pesan tiket: event tidak ada 404, selesai 409, belum berizin 409', async (
   assert.equal((await kirim()).status, 409);
 
   stubTransaksi((sql) => (sql.includes('FROM event') ? [{ harga_tiket: 1000, masih_berlaku: 1 }] : []));
-  const res = await kirim();
+  let res = await kirim();
   assert.equal(res.status, 409);
   assert.match(res.body.error.pesan, /izin/);
+
+  stubTransaksi((sql) => {
+    if (sql.includes('FROM event')) return [{ harga_tiket: 1000, masih_berlaku: 1 }];
+    if (sql.includes('FROM izin_event')) return [{ 1: 1 }];
+    return [];
+  });
+  res = await kirim();
+  assert.equal(res.status, 409);
+  assert.match(res.body.error.pesan, /kerja sama/);
+
+  stubTransaksi((sql) => {
+    if (sql.includes('FROM event')) return [{ harga_tiket: 1000, masih_berlaku: 1 }];
+    if (sql.includes('FROM izin_event')) return [{ 1: 1 }];
+    if (sql.includes('FROM kerja_sama_tiket')) return [{ id_kerja_sama: 1, jumlah_tiket_diajukan: 10 }];
+    if (sql.includes('FROM tiket')) return [{ terjual: 9 }];
+    return [];
+  });
+  res = await kirim();
+  assert.equal(res.status, 409);
+  assert.match(res.body.error.pesan, /Kuota tiket/);
 });
 
-test('pesan tiket sukses: harga disalin dari event, pemesan dari token', async () => {
+test('pesan tiket sukses & idempotency mencegah duplikasi pesanan', async () => {
+  let insertCount = 0;
   let insert;
   stubTransaksi((sql, params) => {
     if (sql.includes('FROM event')) return [{ harga_tiket: 50000, masih_berlaku: 1 }];
     if (sql.includes('FROM izin_event')) return [{ 1: 1 }];
+    if (sql.includes('FROM kerja_sama_tiket')) return [{ id_kerja_sama: 2, jumlah_tiket_diajukan: 100 }];
+    if (sql.includes('FROM tiket')) return [{ terjual: 5 }];
+    insertCount += 1;
     insert = params;
     return { insertId: 77 };
   });
   stubQuery(() => [{ id_tiket: 77, kode_tiket: 'TKT-X', jumlah: 2, harga_satuan: 50000, total: 100000 }]);
-  const res = await request(app).post('/api/tiket').set('Authorization', T.wisatawan).send({ id_event: 3, jumlah: 2, harga_satuan: 1 });
-  assert.equal(res.status, 201);
+  const key = 'idem-key-123456';
+  const res1 = await request(app)
+    .post('/api/tiket')
+    .set('Authorization', T.wisatawan)
+    .set('Idempotency-Key', key)
+    .send({ id_event: 3, jumlah: 2, harga_satuan: 1 });
+  assert.equal(res1.status, 201);
   assert.match(insert[0], /^TKT-[0-9A-F]{10}$/);
   assert.deepEqual(insert.slice(1), [3, 7, 2, 50000]);
+
+  const res2 = await request(app)
+    .post('/api/tiket')
+    .set('Authorization', T.wisatawan)
+    .set('Idempotency-Key', key)
+    .send({ id_event: 3, jumlah: 2 });
+  assert.equal(res2.status, 201);
+  assert.equal(res2.body.data.id_tiket, 77);
+  assert.equal(insertCount, 1);
 });
 
 test('tiket milik wisatawan lain -> 403', async () => {
@@ -375,10 +413,85 @@ test('dashboard: kepala dan staf boleh; min diteruskan sebagai parameter', async
   assert.equal(res.status, 400);
 });
 
-test('daftar event publik: filter pencarian memakai placeholder', async () => {
+test('daftar event publik: filter pencarian memakai placeholder dan hanya event disetujui', async () => {
   stubQuery(() => []);
   const res = await request(app).get("/api/events?q=%27%3B%20DROP%20TABLE%20event%3B--&limit=5");
   assert.equal(res.status, 200);
   assert.doesNotMatch(panggilan.at(-1).sql, /DROP/);
+  assert.match(panggilan.at(-1).sql, /izin_event .*status = 'disetujui'/);
   assert.equal(panggilan.at(-1).params[0], "%'; DROP TABLE event;--%");
+});
+
+test('daftar event scope internal: wisatawan ditolak 403; penyelenggara/staf sesuai haknya', async () => {
+  stubQuery(() => []);
+  assert.equal((await request(app).get('/api/events?scope=semua').set('Authorization', T.wisatawan)).status, 403);
+  assert.equal((await request(app).get('/api/events?scope=semua').set('Authorization', T.penyelenggara)).status, 403);
+  assert.equal((await request(app).get('/api/events?scope=saya').set('Authorization', T.wisatawan)).status, 403);
+  assert.equal((await request(app).get('/api/events?scope=semua').set('Authorization', T.staf)).status, 200);
+  const resOrg = await request(app).get('/api/events?scope=saya').set('Authorization', T.penyelenggara);
+  assert.equal(resOrg.status, 200);
+  assert.equal(panggilan.at(-1).params[0], 2);
+});
+
+test('detail event belum berizin: tersembunyi untuk publik/orang lain, tampil untuk pemilik dan staf', async () => {
+  stubQuery(() => [{ id_event: 5, id_penyelenggara: 2, status_izin: 'diajukan', masih_berlaku: 1 }]);
+  assert.equal((await request(app).get('/api/events/5')).status, 404);
+  assert.equal((await request(app).get('/api/events/5').set('Authorization', T.wisatawan)).status, 404);
+  assert.equal((await request(app).get('/api/events/5').set('Authorization', token(3, 'penyelenggara'))).status, 404);
+  assert.equal((await request(app).get('/api/events/5').set('Authorization', T.penyelenggara)).status, 200);
+  assert.equal((await request(app).get('/api/events/5').set('Authorization', T.staf)).status, 200);
+});
+
+test('PATCH /auth/me memperbarui nama dan menolak sandi lama salah', async () => {
+  const hash = await bcrypt.hash('password123', 4);
+  stubQuery((sql) => {
+    if (sql.startsWith('SELECT * FROM pengguna')) {
+      return [{ id_pengguna: 7, nama: 'Andi', email: 'andi@mail.id', peran: 'wisatawan', kata_sandi_hash: hash }];
+    }
+    return { affectedRows: 1 };
+  });
+  let res = await request(app).patch('/api/auth/me').set('Authorization', T.wisatawan).send({ nama: 'Andi Jogja' });
+  assert.equal(res.status, 200);
+
+  res = await request(app)
+    .patch('/api/auth/me')
+    .set('Authorization', T.wisatawan)
+    .send({ kata_sandi_lama: 'salah123', kata_sandi_baru: 'passwordbaru123' });
+  assert.equal(res.status, 400);
+});
+
+test('GET /penyelenggara/ringkasan hanya untuk penyelenggara dan terfilter pemilik', async () => {
+  stubQuery(() => []);
+  assert.equal((await request(app).get('/api/penyelenggara/ringkasan').set('Authorization', T.wisatawan)).status, 403);
+  const res = await request(app).get('/api/penyelenggara/ringkasan').set('Authorization', T.penyelenggara);
+  assert.equal(res.status, 200);
+  assert.equal(panggilan.at(-1).params[0], 2);
+  assert.equal(res.body.data.ringkasan.total_event, 0);
+});
+
+test('GET /dashboard/ringkasan-eksekutif: staf & kepala boleh, validasi periode', async () => {
+  stubQuery(() => []);
+  assert.equal((await request(app).get('/api/dashboard/ringkasan-eksekutif').set('Authorization', T.penyelenggara)).status, 403);
+  const bad = await request(app)
+    .get('/api/dashboard/ringkasan-eksekutif?dari=2026-10-10&sampai=2026-09-01')
+    .set('Authorization', T.kepala);
+  assert.equal(bad.status, 400);
+  const ok = await request(app)
+    .get('/api/dashboard/ringkasan-eksekutif?dari=2026-01-01&sampai=2026-12-31')
+    .set('Authorization', T.kepala);
+  assert.equal(ok.status, 200);
+  assert.ok(ok.body.data.dampak_pariwisata);
+});
+
+test('rate limiter mengembalikan 429 saat batas percobaan terlampaui', async () => {
+  stubQuery(() => []);
+  let last;
+  for (let i = 0; i < 26; i++) {
+    last = await request(app)
+      .post('/api/auth/login')
+      .set('x-test-rate-limit', '1')
+      .send({ email: 'tidakada@mail.id', kata_sandi: 'x' });
+  }
+  assert.equal(last.status, 429);
+  assert.equal(last.body.error.kode, 'TERLALU_BANYAK_PERMINTAAN');
 });

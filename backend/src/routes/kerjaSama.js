@@ -14,5 +14,5 @@ module.exports = buatRouterPersetujuan({
   createColumns: ['jumlah_tiket_diajukan', 'keterangan'],
   processSchema: z.object({ status: z.enum(['disetujui', 'ditolak']) }),
   processColumns: [],
-  blockStatuses: ['diajukan'],
+  blockStatuses: ['diajukan', 'disetujui'],
 });
