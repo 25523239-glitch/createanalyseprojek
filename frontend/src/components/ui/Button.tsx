@@ -33,13 +33,13 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   bannerGold: `bg-[#FAF7F2] text-[#183B2B] border border-[#C49A5A] hover:bg-[#183B2B] hover:text-white hover:border-[#C49A5A] active:bg-[#122C20] active:text-white ${DARK_SURFACE_FOCUS}`,
   ghost: `bg-transparent text-[#16261F] border border-transparent hover:bg-[#E1E7DF]/70 hover:text-[#16261F] active:bg-[#DCE5D6] ${LIGHT_SURFACE_FOCUS}`,
   danger: `bg-[#FEF2F2] text-[#C03D31] border border-[#F5C6C2] hover:bg-[#C03D31] hover:text-white hover:border-[#C03D31] active:bg-[#9F2D22] active:text-white focus-visible:ring-[#C03D31] focus-visible:ring-offset-white`,
-  orange: `bg-[#DB6820] text-white border border-transparent hover:bg-[#B95214] hover:text-white active:bg-[#9E430E] ${DARK_SURFACE_FOCUS}`,
+  orange: `bg-[#B84D11] text-white border border-transparent hover:bg-[#9A3F0C] hover:text-white active:bg-[#7F3308] ${DARK_SURFACE_FOCUS}`,
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'px-3.5 py-2 text-xs rounded-full gap-1.5',
-  md: 'px-5 py-2.5 text-sm rounded-full gap-2',
-  lg: 'px-6 py-3 text-base rounded-full gap-2',
+  sm: 'min-h-[36px] px-3.5 py-2 text-xs rounded-full gap-1.5',
+  md: 'min-h-[42px] px-5 py-2.5 text-sm rounded-full gap-2',
+  lg: 'min-h-[46px] px-6 py-3 text-base rounded-full gap-2',
 };
 
 export function Button({

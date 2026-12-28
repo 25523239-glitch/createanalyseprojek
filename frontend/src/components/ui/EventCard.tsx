@@ -29,6 +29,10 @@ export function EventCard({ event, onBookClick, compact = false }: EventCardProp
         <img
           src={imgSrc}
           alt={`Ilustrasi acara ${event.nama_event} di ${event.lokasi}`}
+          width={640}
+          height={480}
+          loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
         <div

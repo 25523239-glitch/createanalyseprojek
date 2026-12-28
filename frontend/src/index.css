@@ -1,13 +1,16 @@
 @import "tailwindcss";
 
 :root {
+  /* Core Brand & Surface Tokens (Figma EventJogja Variable Collection) */
   --ej-primary: #1f3a2e;
   --ej-primary-hover: #2d5241;
+  --ej-secondary: #2d5241;
   --ej-accent: #c49a5a;
   --ej-accent-accessible: #8b672d;
   --ej-sage: #dce5d6;
   --ej-bg: #faf7f2;
   --ej-surface: #ffffff;
+  --ej-surface-subtle: #f1f5ef;
   --ej-ink: #16261f;
   --ej-ink-kpi: #241a14;
   --ej-ink-table: #2c2621;
@@ -15,19 +18,58 @@
   --ej-muted-ui: #585e69;
   --ej-border: #e1e7df;
   --ej-border-warm: #eae0d3;
-  --ej-cta-orange: #db6820;
-  --ej-logout-orange: #d06219;
+
+  /* Terracotta Accent (WCAG 2.2 AA >= 5.11:1 with #FFFFFF) */
+  --ej-cta-orange: #b84d11;
+  --ej-cta-orange-hover: #9a3f0c;
+  --ej-logout-orange: #b84d11;
   --ej-wood: #8b5e3c;
+
+  /* Semantic Feedback Tokens */
+  --ej-success: #23563b;
+  --ej-success-bg: #f2f6f1;
+  --ej-success-border: #c9dec5;
+  --ej-warning: #705218;
+  --ej-warning-bg: #fdf6e9;
+  --ej-warning-border: #ead4a5;
+  --ej-error: #8c392f;
+  --ej-error-accent: #c03d31;
+  --ej-error-bg: #fef2f2;
+  --ej-error-border: #f3c6c1;
+  --ej-info: #1f3a2e;
+  --ej-info-bg: #f2f6f1;
+
+  /* Shape, Elevation, & Motion Tokens */
+  --ej-radius-hero: 32px;
+  --ej-radius-card: 28px;
+  --ej-radius-panel: 24px;
+  --ej-radius-modal: 20px;
+  --ej-radius-control: 10px;
+  --ej-radius-pill: 9999px;
+  --ej-shadow-card: 0 6px 24px rgba(22, 38, 31, 0.05);
+  --ej-shadow-hover: 0 12px 30px rgba(22, 38, 31, 0.09);
+  --ej-shadow-nav: 0 6px 20px rgba(22, 38, 31, 0.06);
+  --ej-duration-fast: 160ms;
+  --ej-duration-base: 220ms;
+  --ej-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     background-color: var(--ej-bg);
     color: var(--ej-ink);
+    overflow-x: clip;
   }
 
-  h1, h2, .font-editorial {
+  h1,
+  h2,
+  .font-editorial {
     font-family: 'Cormorant Garamond', Georgia, serif;
   }
 
@@ -43,9 +85,116 @@
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   }
 
+  /* Base interactive cursor affordances (WCAG / R-39) */
+  a[href],
+  button:not(:disabled),
+  select:not(:disabled),
+  summary,
+  label[for],
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
   :focus-visible {
-    outline: 2px solid #2d5241;
+    outline: 2px solid #183b2b;
     outline-offset: 2px;
+  }
+}
+
+/* Accessible Skip Navigation Link */
+.skip-to-content {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  border-radius: var(--ej-radius-pill);
+  border: 2px solid var(--ej-accent);
+  background-color: var(--ej-ink);
+  color: var(--ej-bg);
+  padding: 0.625rem 1.125rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  box-shadow: 0 10px 25px rgba(22, 38, 31, 0.25);
+  transition: transform var(--ej-duration-fast) var(--ej-ease-out);
+}
+
+.skip-to-content:focus,
+.skip-to-content:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--ej-accent);
+  outline-offset: 2px;
+}
+
+/* Subtle Microinteractions (only when user permits motion) */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ej-modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes ej-toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes ej-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .ej-animate-modal {
+    animation: ej-modal-in 190ms var(--ej-ease-out) both;
+  }
+
+  .ej-animate-toast {
+    animation: ej-toast-in 200ms var(--ej-ease-out) both;
+  }
+
+  .ej-animate-page {
+    animation: ej-fade-in 170ms ease-out both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

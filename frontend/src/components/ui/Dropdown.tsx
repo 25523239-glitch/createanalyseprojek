@@ -19,6 +19,7 @@ interface DropdownProps {
 export function Dropdown({ label, options, align = 'right', icon }: DropdownProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -27,14 +28,28 @@ export function Dropdown({ label, options, align = 'right', icon }: DropdownProp
         setOpen(false);
       }
     }
-    function handleEsc(e: KeyboardEvent) {
-      if (e.key === 'Escape') setOpen(false);
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        return;
+      }
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && menuRef.current) {
+        const items = Array.from(
+          menuRef.current.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not([disabled])'),
+        );
+        if (items.length === 0) return;
+        e.preventDefault();
+        const cur = items.indexOf(document.activeElement as HTMLButtonElement);
+        const next =
+          e.key === 'ArrowDown' ? (cur + 1) % items.length : (cur - 1 + items.length) % items.length;
+        items[next]?.focus();
+      }
     }
     document.addEventListener('mousedown', handleOutside);
-    window.addEventListener('keydown', handleEsc);
+    window.addEventListener('keydown', handleKey);
     return () => {
       document.removeEventListener('mousedown', handleOutside);
-      window.removeEventListener('keydown', handleEsc);
+      window.removeEventListener('keydown', handleKey);
     };
   }, [open]);
 
@@ -45,17 +60,18 @@ export function Dropdown({ label, options, align = 'right', icon }: DropdownProp
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E1E7DF] bg-white px-4 py-2 text-xs font-semibold text-[#16261F] transition-colors hover:bg-[#FAF7F2]"
+        className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[#E1E7DF] bg-white px-4 py-2 text-xs font-semibold text-[#16261F] transition-colors hover:bg-[#FAF7F2]"
       >
         {icon}
         <span>{label}</span>
-        <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+        <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
 
       {open && (
         <div
+          ref={menuRef}
           role="menu"
-          className={`absolute z-30 mt-2 w-52 overflow-hidden rounded-2xl border border-[#E1E7DF] bg-white py-1.5 shadow-xl ${
+          className={`ej-animate-modal absolute z-30 mt-2 w-52 overflow-hidden rounded-2xl border border-[#E1E7DF] bg-white py-1.5 shadow-xl ${
             align === 'right' ? 'right-0' : 'left-0'
           }`}
         >
@@ -69,10 +85,8 @@ export function Dropdown({ label, options, align = 'right', icon }: DropdownProp
                 setOpen(false);
                 opt.onClick();
               }}
-              className={`flex w-full cursor-pointer items-center px-4 py-2 text-left text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
-                opt.danger
-                  ? 'text-[#C03D31] hover:bg-[#FEF2F2]'
-                  : 'text-[#16261F] hover:bg-[#FAF7F2]'
+              className={`flex min-h-[38px] w-full items-center px-4 py-2 text-left text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+                opt.danger ? 'text-[#C03D31] hover:bg-[#FEF2F2]' : 'text-[#16261F] hover:bg-[#FAF7F2]'
               }`}
             >
               {opt.label}

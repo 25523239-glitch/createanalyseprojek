@@ -50,8 +50,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            role="status"
-            className={`pointer-events-auto flex items-start gap-3 rounded-2xl border p-4 shadow-lg transition-all ${variantStyles[toast.variant]}`}
+            role={toast.variant === 'error' ? 'alert' : 'status'}
+            className={`ej-animate-toast pointer-events-auto flex items-start gap-3 rounded-2xl border p-4 shadow-lg transition-all ${variantStyles[toast.variant]}`}
           >
             <span className="mt-0.5 shrink-0" aria-hidden="true">
               {toast.variant === 'success' && <CheckCircle2 className="h-5 w-5 text-[#2D5241]" />}
@@ -68,9 +68,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => dismiss(toast.id)}
               aria-label="Tutup notifikasi"
-              className="rounded-lg p-1 opacity-70 hover:bg-black/5 hover:opacity-100"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg opacity-75 hover:bg-black/5 hover:opacity-100"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         ))}
