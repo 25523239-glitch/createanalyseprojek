@@ -91,3 +91,25 @@
 2. **Kontras Teks Navbar/Hero:** Overlay hero `#16261F` `45%` pada foto terang berisiko menurunkan keterbacaan teks putih; gunakan gradien scrim `rgba(22, 38, 31, 0.72)` agar kontras teks hero ≥ 7:1.
 3. **Target Sentuh & Responsivitas:** Pada Figma seluruh frame berdimensi desktop tetap (`1268px`, font judul `72px–96px`). Untuk tablet (`768px–1024px`) dan mobile (`360px–640px`), terapkan skala tipografi responsif (`clamp()`), hamburger drawer menu, stack 1 kolom pada checkout & formulir, serta scroll horizontal aman pada tabel data.
 4. **Keyboard & Screen Reader:** Semua modal harus mendukung focus trap, tombol `Esc`, atribut `role="dialog"` + `aria-modal="true"`, label `<label for>` eksplisit, `aria-live="polite"` untuk toast/status, dan `focus-visible:ring-2` yang jelas.
+
+---
+
+## 4. Hasil Penyelesaian & Penyempurnaan Phase 6 (`feat/ui-improvements`)
+
+Seluruh temuan audit pada Bagian 3 telah diselesaikan dan diverifikasi melalui browser Chrome serta Google Lighthouse `13.9.1`:
+
+1. **Perbaikan Kontras Warna WCAG 2.2 AA (Terukur Matematis):**
+   - Varian aksen oranye terracotta pada tombol CTA hero (`#DB6820`, rasio `3.49:1`) dan tombol `Keluar` navbar (`#D06219`, rasio `3.86:1`) disesuaikan ke `#B84D11` (hover `#9A3F0C`) sehingga mencapai rasio kontras **`5.11:1`** terhadap teks putih (`#FFFFFF`) tanpa menghilangkan karakter warna terracotta Yogyakarta.
+   - Seluruh pasangan teks dan latar utama memenuhi standar AA (`#16261F` di `#FAF7F2` = `14.76:1`; `#5A6860` di `#FAF7F2` = `5.48:1`; `#8B672D` di `#FAF7F2` = `4.82:1`; `#F7F8FB` di `#1F3A2E` = `11.61:1`).
+2. **Standarisasi Komponen & Aksesibilitas Non-Warna:**
+   - `StatusBadge`, `ApprovalBadge`, dan `LifecycleBadge` menggabungkan **warna + ikon semantik SVG + label teks** sehingga status tidak pernah bergantung pada warna saja.
+   - `InputField` mendukung tombol tampilkan/sembunyikan kata sandi (`aria-pressed`, `aria-label`), serta komponen `CheckboxField`, `RadioGroupField`, `Card`, dan `Tabs` berdukungan navigasi panah keyboard (`ArrowLeft`/`ArrowRight`).
+   - `Modal` dilengkapi *focus trap* (`Tab`/`Shift+Tab`), pemulihan fokus ke elemen pemicu saat ditutup, tombol `Escape`, penguncian scroll latar, dan ID judul unik `useId()`.
+   - `PublicLayout` dan `DashboardLayout` dilengkapi tautan *Skip Navigation* (`Lewati ke konten utama` menuju `#main-content`), judul dokumen `<title>` dinamis per halaman, target sentuh mobile minimal `44×44px`, serta dukungan penuh `prefers-reduced-motion: reduce`.
+3. **Kelengkapan UI States & Error Recovery:**
+   - Tersedia tampilan pemulihan seragam untuk `403` (`ForbiddenView`), `404` (`NotFoundView`), dan `500` (`ServerErrorView` + React `ErrorBoundary`), masing-masing dengan aksi pemulihan (*Halaman Sebelumnya*, *Coba Lagi*, *Kembali ke Beranda*, *Masuk Kembali*).
+4. **Pembersihan Microcopy & Performa Produksi:**
+   - Seluruh istilah teknis internal (*token*, *administrator database*, nama tabel/kolom SQL mentah di UI dashboard, serta istilah *Logout* yang diseragamkan menjadi *Keluar*) telah dirapikan menjadi Bahasa Indonesia layanan publik yang natural.
+   - *Route-based code splitting* (`React.lazy` + `vendor-charts` terpisah), deduplikasi request `GET` paralel di `apiClient.ts`, optimasi gambar JPEG resolusi penuh (`hero-jogja.jpg` `450 KB` → `93 KB`), dan pemuatan Google Fonts non-blocking menghasilkan skor **Google Lighthouse `13.9.1`**:
+     - **Desktop (`/` & `/events`):** Performance **100**, Accessibility **100**, Best Practices **100**, SEO **100**.
+     - **Mobile (`/`):** Performance **95**, Accessibility **100**, Best Practices **100**, SEO **100**.

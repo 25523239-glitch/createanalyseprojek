@@ -57,11 +57,11 @@ Keterangan status: `[x]` Selesai · `[ ]` Belum dikerjakan · `[-]` Ditunda / Ba
 - [x] Dashboard Eksekutif Kepala Dinas Read-Only (`/kepala-dinas`: 10 KPI aktual termasuk anti-double-counting pengunjung terbaru per event, filter periode & event, Bar/Line/Donut charts Recharts, peringkat Q4/Q5/Q6/Q7/Q9, catatan transparansi metodologi KPI, penegakan read-only frontend & backend `403`).
 - [x] Visualisasi Dampak Pariwisata (`/kepala-dinas/dampak`), Peringkat Penyelenggara (`/kepala-dinas/peringkat`), Monitoring Read-Only Perizinan & Kerja Sama (`/kepala-dinas/perizinan`, `/kepala-dinas/kerja-sama`), serta Laporan & Rekapitulasi terpadu siap cetak & ekspor CSV aman (`/staf/laporan`, `/kepala-dinas/rekap`).
 
-## Phase 6 — Improvement (UX, Aksesibilitas, Keamanan)
-- [ ] Uji & perbaiki layout responsif (Mobile 360px, Tablet 768px, Desktop 1280px+).
-- [ ] Lengkapi seluruh 16 UI states di semua halaman.
-- [ ] Audit aksesibilitas (kontras warna WCAG AA, keyboard navigation, label form, alt text, focus indicator).
-- [ ] Audit keamanan akhir frontend & backend (rate limit, sanitasi, token expiry, IDOR, bebas hardcoded secret/data).
+## Phase 6 — Improvement (UX, Aksesibilitas, Keamanan, & Performa)
+- [x] Uji & perbaiki layout responsif pada 9 ukuran layar (`320px`, `375px`, `390px`, `430px`, `768px`, `1024px`, `1366px`, `1440px`, `1920px` — 45/45 kombinasi layout bebas horizontal overflow, target sentuh mobile ≥ `44×44px`).
+- [x] Lengkapi seluruh UI states & komponen standar (`Card`, `Tabs` keyboard-accessible, `CheckboxField`, `RadioGroupField`, toggle visibilitas password, `PageLoader`, `403 ForbiddenView`, `404 NotFoundView`, `500 ServerErrorView`, dan React `ErrorBoundary`), serta rapikan microcopy bebas istilah teknis internal.
+- [x] Audit & sempurnakan aksesibilitas WCAG 2.2 AA (kontras oranye terracotta `#B84D11` `5.11:1`, *Skip Navigation* `#main-content`, *focus trap* & pemulihan fokus `Modal`, status warna+ikon+teks, judul halaman `<title>` dinamis, `prefers-reduced-motion`).
+- [x] Optimasi performa frontend (*route-based code splitting* `React.lazy` + pemisahan `vendor-charts`, deduplikasi `GET` in-flight pada `apiClient`, optimasi aset JPEG resolusi penuh, non-blocking font, `robots.txt`) dengan hasil aktual Google Lighthouse `13.9.1`: Desktop **100/100/100/100** & Mobile **95/100/100/100**, serta verifikasi keamanan & regresi 4 role.
 
 ## Phase 7 — Pengujian & Dokumentasi Akhir
 - [ ] Uji 11 skenario alur utama E2E (registrasi s/d evaluasi Kepala Dinas).

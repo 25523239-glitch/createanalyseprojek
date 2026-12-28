@@ -4,6 +4,24 @@ Catatan perubahan pengembangan aplikasi full-stack **EventJogja — Sistem Manaj
 
 ---
 
+## [Phase 6] — UI/UX Refinement, Responsive Design, Accessibility & Performance (`feat/ui-improvements`)
+
+### Added
+- **Komponen UI Standar & Pemulihan Galat**: Komponen `Card` (`src/components/ui/Card.tsx`), `Tabs` dengan navigasi keyboard `ArrowLeft`/`ArrowRight` (`NavigationWidgets.tsx`), `CheckboxField` & `RadioGroupField` serta tombol tampilkan/sembunyikan kata sandi pada `InputField` (`FormFields.tsx`), `PageLoader`, `ServerErrorView` (`500`), dan React `ErrorBoundary` (`ErrorBoundary.tsx`).
+- **Aksesibilitas WCAG 2.2 AA**: Tautan *Skip Navigation* (`Lewati ke konten utama` → `#main-content`) pada `PublicLayout` dan `DashboardLayout`, *focus trap* `Tab`/`Shift+Tab` + pemulihan fokus + `Escape` pada `Modal`, navigasi panah pada `Dropdown`, pembaruan `<title>` halaman dinamis, ikon semantik pendamping warna pada `ApprovalBadge` & `LifecycleBadge`, serta dukungan `prefers-reduced-motion: reduce`.
+- **Optimasi Performa & SEO**: *Route-based code splitting* (`React.lazy` + `Suspense`) dengan pemisahan chunk `vendor-charts` (`recharts` tidak lagi dimuat pada beranda publik), deduplikasi request `GET` paralel pada `apiClient.ts`, `frontend/public/robots.txt`, meta description SEO, pemuatan Google Fonts non-blocking, serta laporan lengkap `UI_UX_REFINEMENT_REPORT.md` dan suite uji `frontend/src/test/phase6.test.tsx` (total **25/25** tes Vitest lulus).
+
+### Changed
+- **Design System & Kontras Tombol**: Memperluas design tokens semantik pada `frontend/src/index.css` dan menyesuaikan warna tombol terracotta (`Button` varian `orange` & tombol `Keluar` navbar) ke `#B84D11` (rasio kontras **`5.11:1`** terhadap `#FFFFFF`, lulus WCAG 2.2 AA).
+- **Microcopy & Konsistensi Istilah**: Menghapus jargon teknis developer/database (*token*, *administrator database*, nama tabel/kolom SQL mentah pada UI dashboard) dan menyeragamkan tombol keluar sidebar menjadi `Keluar`.
+- **Optimasi Aset Gambar**: Mengoptimalkan kompresi JPEG resolusi penuh tanpa penurunan dimensi (`hero-jogja.jpg` `450 KB` → `93 KB`, `batik.jpg` `279 KB` → `133 KB`) serta melengkapi atribut `width`, `height`, `fetchPriority="high"` (hero), dan `loading="lazy"` (below-the-fold).
+
+### Fixed
+- Memperbesar area sentuh (*touch target*) kontrol mobile utama menjadi minimal `44×44px` (tombol menu navigasi mobile, menu portal, stepper tiket, navigasi kalender, tombol tutup dialog) dan memperbaiki lebar input filter tanggal pada layar `320px`.
+- Menghapus berkas placeholder lama yang tidak lagi terpakai (`frontend/src/pages/Phase2ShellPages.tsx`).
+
+---
+
 ## [Phase 5] — Portal Staf Dinas & Kepala Dinas Pariwisata (`feat/dinas-pariwisata`)
 
 ### Added
