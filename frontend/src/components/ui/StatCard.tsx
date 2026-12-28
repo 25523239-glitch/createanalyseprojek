@@ -13,7 +13,7 @@ export function StatCard({ label, value, unit, subtitle, variant = 'default', ba
   const isHighlight = variant === 'highlight';
   return (
     <div
-      className={`rounded-[28px] border p-6 sm:p-7 shadow-[0_6px_24px_rgba(22,38,31,0.05)] ${
+      className={`min-w-0 rounded-[28px] border p-5 sm:p-7 shadow-[0_6px_24px_rgba(22,38,31,0.05)] ${
         isHighlight
           ? 'border-[#2D5241] bg-[#2D5241] text-[#F7F8FB]'
           : 'border-[#E1E7DF] bg-white text-[#16261F]'
@@ -25,7 +25,7 @@ export function StatCard({ label, value, unit, subtitle, variant = 'default', ba
       </div>
       <div className="mt-4 flex flex-wrap items-baseline gap-2">
         <span
-          className={`text-4xl font-bold tracking-tight sm:text-5xl ${
+          className={`break-words text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl ${
             isHighlight ? 'text-[#F7F8FB]' : 'text-[#241A14]'
           }`}
         >

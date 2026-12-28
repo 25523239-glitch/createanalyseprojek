@@ -207,7 +207,7 @@ export function ExecutiveRankingPage() {
 
             {/* Q5 Event Laris & Q6 Lama Tinggal Di Atas Rata-rata */}
             <div className="grid gap-6 xl:grid-cols-2">
-              <section className="rounded-[24px] border border-[#E1E7DF] bg-white p-6 shadow-xs">
+              <section className="min-w-0 rounded-[24px] border border-[#E1E7DF] bg-white p-5 shadow-xs sm:p-6">
                 <div className="flex items-center gap-2 border-b border-[#E1E7DF] pb-3">
                   <TrendingUp className="h-5 w-5 text-[#2D5241]" aria-hidden="true" />
                   <div>
@@ -241,7 +241,7 @@ export function ExecutiveRankingPage() {
                 )}
               </section>
 
-              <section className="rounded-[24px] border border-[#E1E7DF] bg-white p-6 shadow-xs">
+              <section className="min-w-0 rounded-[24px] border border-[#E1E7DF] bg-white p-5 shadow-xs sm:p-6">
                 <div className="flex items-center gap-2 border-b border-[#E1E7DF] pb-3">
                   <Award className="h-5 w-5 text-[#8B672D]" aria-hidden="true" />
                   <div>

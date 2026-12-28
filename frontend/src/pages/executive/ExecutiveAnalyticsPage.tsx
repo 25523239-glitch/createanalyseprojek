@@ -28,6 +28,17 @@ import { formatAngka, formatDesimal, formatRentangTanggal, formatRupiahAngka, fo
 
 const PAGE_SIZE = 8;
 
+function formatRupiahAxis(val: number): string {
+  if (val >= 1_000_000) {
+    const jt = val / 1_000_000;
+    return `Rp ${Number.isInteger(jt) ? jt : jt.toFixed(1).replace('.', ',')} jt`;
+  }
+  if (val >= 1_000) {
+    return `Rp ${Math.round(val / 1_000)} rb`;
+  }
+  return `Rp ${val}`;
+}
+
 export function ExecutiveAnalyticsPage() {
   const [allEvents, setAllEvents] = useState<EventItem[]>([]);
   const [dari, setDari] = useState('');
@@ -296,7 +307,7 @@ export function ExecutiveAnalyticsPage() {
         ) : (
           <>
             <div className="grid gap-6 xl:grid-cols-2">
-              <section className="rounded-[24px] border border-[#E1E7DF] bg-white p-6 shadow-xs">
+              <section className="min-w-0 rounded-[24px] border border-[#E1E7DF] bg-white p-5 shadow-xs sm:p-6">
                 <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Visualisasi Persepsi Masyarakat</p>
                 <h3 className="mt-1 font-editorial text-2xl font-bold text-[#16261F]">
                   Persentase Persepsi Positif Warga per Event
@@ -342,7 +353,7 @@ export function ExecutiveAnalyticsPage() {
                 )}
               </section>
 
-              <section className="rounded-[24px] border border-[#E1E7DF] bg-white p-6 shadow-xs">
+              <section className="min-w-0 rounded-[24px] border border-[#E1E7DF] bg-white p-5 shadow-xs sm:p-6">
                 <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Tren Pengeluaran &amp; Lama Tinggal</p>
                 <h3 className="mt-1 font-editorial text-2xl font-bold text-[#16261F]">
                   Perkembangan Indikator Dampak Pariwisata
@@ -358,10 +369,10 @@ export function ExecutiveAnalyticsPage() {
                 ) : (
                   <div className="mt-5 h-72 w-full">
                     <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={stayTrendData} margin={{ top: 8, right: 16, left: 16, bottom: 12 }}>
+                      <LineChart data={stayTrendData} margin={{ top: 8, right: 12, left: 4, bottom: 12 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#E1E7DF" vertical={false} />
                         <XAxis dataKey="tanggalLabel" tick={{ fontSize: 11, fill: '#5A6860' }} axisLine={{ stroke: '#E1E7DF' }} tickLine={false} />
-                        <YAxis yAxisId="left" tick={{ fontSize: 11, fill: '#1F3A2E' }} axisLine={false} tickLine={false} tickFormatter={(v) => `Rp ${formatAngka(Number(v))}`} width={96} />
+                        <YAxis yAxisId="left" tick={{ fontSize: 11, fill: '#1F3A2E' }} axisLine={false} tickLine={false} tickFormatter={(v) => formatRupiahAxis(Number(v))} width={74} />
                         <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11, fill: '#8B672D' }} axisLine={false} tickLine={false} unit=" hr" />
                         <Legend wrapperStyle={{ fontSize: '12px' }} />
                         <RechartsTooltip

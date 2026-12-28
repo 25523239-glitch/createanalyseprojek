@@ -44,6 +44,17 @@ function shortLabel(text: string, max = 18): string {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
 
+function formatRupiahAxis(val: number): string {
+  if (val >= 1_000_000) {
+    const jt = val / 1_000_000;
+    return `Rp ${Number.isInteger(jt) ? jt : jt.toFixed(1).replace('.', ',')} jt`;
+  }
+  if (val >= 1_000) {
+    return `Rp ${Math.round(val / 1_000)} rb`;
+  }
+  return `Rp ${val}`;
+}
+
 export function ExecutiveDashboardPage() {
   const [allEvents, setAllEvents] = useState<EventItem[]>([]);
   const [dari, setDari] = useState('');
@@ -425,7 +436,7 @@ export function ExecutiveDashboardPage() {
 
             {/* A. BAR CHARTS: Pengunjung per Event & Tiket per Event */}
             <div className="grid gap-6 xl:grid-cols-2">
-              <section className="rounded-[24px] border border-[#E1E7DF] bg-white p-6 shadow-xs">
+              <section className="min-w-0 rounded-[24px] border border-[#E1E7DF] bg-white p-5 shadow-xs sm:p-6">
                 <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Bar Chart · Dampak Kunjungan</p>
                 <h3 className="mt-1 font-editorial text-2xl font-bold text-[#16261F]">Jumlah Pengunjung per Event</h3>
                 <p className="mt-1 text-xs text-[#5A6860]">Satuan: orang (snapshot evaluasi dampak terbaru per event).</p>
@@ -463,7 +474,7 @@ export function ExecutiveDashboardPage() {
                 )}
               </section>
 
-              <section className="rounded-[24px] border border-[#E1E7DF] bg-white p-6 shadow-xs">
+              <section className="min-w-0 rounded-[24px] border border-[#E1E7DF] bg-white p-5 shadow-xs sm:p-6">
                 <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Bar Chart · Pemesanan Platform</p>
                 <h3 className="mt-1 font-editorial text-2xl font-bold text-[#16261F]">Jumlah Tiket Dipesan per Event</h3>
                 <p className="mt-1 text-xs text-[#5A6860]">Satuan: lembar tiket (bukan jumlah pengunjung aktual).</p>
@@ -503,7 +514,7 @@ export function ExecutiveDashboardPage() {
             </div>
 
             {/* Bar Chart Pengeluaran Rata-Rata + Line Charts Tren */}
-            <section className="rounded-[24px] border border-[#E1E7DF] bg-white p-6 shadow-xs">
+            <section className="min-w-0 rounded-[24px] border border-[#E1E7DF] bg-white p-5 shadow-xs sm:p-6">
               <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Bar Chart · Dampak Ekonomi</p>
               <h3 className="mt-1 font-editorial text-2xl font-bold text-[#16261F]">
                 Perbandingan Pengeluaran Rata-rata Antar-Event
@@ -518,10 +529,10 @@ export function ExecutiveDashboardPage() {
               ) : (
                 <div className="mt-5 h-72 w-full">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={spendBarData} margin={{ top: 8, right: 16, left: 16, bottom: 16 }}>
+                    <BarChart data={spendBarData} margin={{ top: 8, right: 12, left: 4, bottom: 16 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E1E7DF" vertical={false} />
                       <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#5A6860' }} axisLine={{ stroke: '#E1E7DF' }} tickLine={false} />
-                      <YAxis tick={{ fontSize: 11, fill: '#5A6860' }} axisLine={false} tickLine={false} tickFormatter={(v) => `Rp ${formatAngka(Number(v))}`} width={105} />
+                      <YAxis tick={{ fontSize: 11, fill: '#5A6860' }} axisLine={false} tickLine={false} tickFormatter={(v) => formatRupiahAxis(Number(v))} width={74} />
                       <RechartsTooltip
                         cursor={{ fill: '#FAF7F2' }}
                         content={({ active, payload }) => {
@@ -547,7 +558,7 @@ export function ExecutiveDashboardPage() {
 
             {/* B. LINE CHARTS: Tren Pengunjung & Indikator Dampak + Tren Pemesanan Tiket */}
             <div className="grid gap-6 xl:grid-cols-2">
-              <section className="rounded-[24px] border border-[#E1E7DF] bg-white p-6 shadow-xs">
+              <section className="min-w-0 rounded-[24px] border border-[#E1E7DF] bg-white p-5 shadow-xs sm:p-6">
                 <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Line Chart · Tren Evaluasi</p>
                 <h3 className="mt-1 font-editorial text-2xl font-bold text-[#16261F]">
                   Tren Pengunjung &amp; Lama Tinggal
@@ -600,7 +611,7 @@ export function ExecutiveDashboardPage() {
                 )}
               </section>
 
-              <section className="rounded-[24px] border border-[#E1E7DF] bg-white p-6 shadow-xs">
+              <section className="min-w-0 rounded-[24px] border border-[#E1E7DF] bg-white p-5 shadow-xs sm:p-6">
                 <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Line Chart · Tren Tiket</p>
                 <h3 className="mt-1 font-editorial text-2xl font-bold text-[#16261F]">Tren Pemesanan Tiket</h3>
                 <p className="mt-1 text-xs text-[#5A6860]">
@@ -646,7 +657,7 @@ export function ExecutiveDashboardPage() {
                 { title: 'Distribusi Kerja Sama Tiket', subtitle: 'Pengajuan kerja_sama_tiket', data: coopPieData, colors: PIE_STATUS_COLORS },
                 { title: 'Persentase Event Dievaluasi', subtitle: 'Cakupan data_dampak', data: evalPieData, colors: PIE_EVAL_COLORS },
               ].map((pie) => (
-                <div key={pie.title} className="rounded-[24px] border border-[#E1E7DF] bg-white p-5 shadow-xs">
+                <div key={pie.title} className="min-w-0 rounded-[24px] border border-[#E1E7DF] bg-white p-5 shadow-xs">
                   <p className="text-[11px] font-bold tracking-widest text-[#8B672D] uppercase">Donut Chart</p>
                   <h3 className="mt-0.5 font-editorial text-xl font-bold text-[#16261F]">{pie.title}</h3>
                   <p className="text-xs text-[#5A6860]">{pie.subtitle}</p>
@@ -686,7 +697,7 @@ export function ExecutiveDashboardPage() {
 
             {/* D. RANKING TABLES */}
             <div className="grid gap-6 xl:grid-cols-2">
-              <section className="rounded-[24px] border border-[#E1E7DF] bg-white p-6 shadow-xs">
+              <section className="min-w-0 rounded-[24px] border border-[#E1E7DF] bg-white p-5 shadow-xs sm:p-6">
                 <div className="flex items-center justify-between gap-2 border-b border-[#E1E7DF] pb-3">
                   <div>
                     <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Peringkat Penyelenggara</p>
@@ -728,7 +739,7 @@ export function ExecutiveDashboardPage() {
                 )}
               </section>
 
-              <section className="rounded-[24px] border border-[#E1E7DF] bg-white p-6 shadow-xs">
+              <section className="min-w-0 rounded-[24px] border border-[#E1E7DF] bg-white p-5 shadow-xs sm:p-6">
                 <div className="flex items-center justify-between gap-2 border-b border-[#E1E7DF] pb-3">
                   <div>
                     <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Sorotan Dampak &amp; Laris</p>

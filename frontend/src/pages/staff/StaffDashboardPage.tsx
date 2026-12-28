@@ -348,7 +348,7 @@ export function StaffDashboardPage() {
 
             {/* Daftar Pengajuan Terbaru & Event Membutuhkan Tindakan */}
             <div className="grid gap-6 xl:grid-cols-12">
-              <section className="rounded-[24px] border border-[#E1E7DF] bg-white p-6 shadow-xs xl:col-span-7">
+              <section className="min-w-0 rounded-[24px] border border-[#E1E7DF] bg-white p-5 shadow-xs sm:p-6 xl:col-span-7">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E1E7DF] pb-4">
                   <div>
                     <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Antrean &amp; Riwayat</p>
@@ -394,7 +394,7 @@ export function StaffDashboardPage() {
                 )}
               </section>
 
-              <section className="rounded-[24px] border border-[#E1E7DF] bg-white p-6 shadow-xs xl:col-span-5">
+              <section className="min-w-0 rounded-[24px] border border-[#E1E7DF] bg-white p-5 shadow-xs sm:p-6 xl:col-span-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E1E7DF] pb-4">
                   <div>
                     <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Prioritas Tindakan</p>
