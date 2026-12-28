@@ -80,6 +80,7 @@ export function EventDetailPage() {
     try {
       const res = await eventService.getById(id);
       setEvent(res.data);
+      document.title = `${res.data.nama_event} | EventJogja`;
 
       // Ambil event terkait (maks 3 event publik lain)
       try {
@@ -227,6 +228,10 @@ export function EventDetailPage() {
               <img
                 src={posterSrc}
                 alt={`Poster ilustratif ${event.nama_event}`}
+                width={960}
+                height={540}
+                fetchPriority="high"
+                decoding="async"
                 className="aspect-[16/9] w-full object-cover"
               />
               <div className="absolute top-4 left-4 flex flex-wrap gap-2">

@@ -217,9 +217,8 @@ export function ExecutiveAnalyticsPage() {
         <div className="flex items-start gap-2.5 rounded-2xl border border-[#C49A5A]/50 bg-[#FAF7F2] px-4 py-3 text-xs text-[#705218]">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#8B672D]" aria-hidden="true" />
           <span>
-            <strong>Akses Read-Only:</strong> Seluruh indikator ditampilkan sesuai data aktual{' '}
-            <code className="font-mono-code">data_dampak</code>. Penambahan, perubahan, dan penghapusan pencatatan hanya
-            dapat dilakukan oleh Staf Dinas Pariwisata.
+            <strong>Akses Read-Only:</strong> Seluruh indikator ditampilkan sesuai hasil evaluasi dampak resmi yang
+            tercatat. Penambahan, perubahan, dan penghapusan laporan hanya dapat dilakukan oleh Staf Dinas Pariwisata.
           </span>
         </div>
 
@@ -313,8 +312,7 @@ export function ExecutiveAnalyticsPage() {
                   Persentase Persepsi Positif Warga per Event
                 </h3>
                 <p className="mt-1 text-xs text-[#5A6860]">
-                  Satuan: persen (0–100%). Event tanpa hasil survei (<code className="font-mono-code">NULL</code>) tidak
-                  ditampilkan sebagai nol.
+                  Satuan: persen (0–100%). Event yang belum memiliki hasil survei warga tidak dihitung sebagai nol.
                 </p>
                 {perceptionData.length === 0 ? (
                   <div className="mt-4">
@@ -359,8 +357,7 @@ export function ExecutiveAnalyticsPage() {
                   Perkembangan Indikator Dampak Pariwisata
                 </h3>
                 <p className="mt-1 text-xs text-[#5A6860]">
-                  Perbandingan kronologis <code className="font-mono-code">pengeluaran_rata_rata</code> (Rp) dan{' '}
-                  <code className="font-mono-code">lama_tinggal_hari</code> (hari).
+                  Perbandingan kronologis rata-rata pengeluaran wisatawan (Rp) dan rata-rata lama tinggal (hari).
                 </p>
                 {stayTrendData.length === 0 ? (
                   <div className="mt-4">

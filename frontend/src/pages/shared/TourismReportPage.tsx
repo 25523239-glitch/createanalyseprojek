@@ -4,6 +4,7 @@ import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { Button } from '../../components/ui/Button';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/FeedbackStates';
 import { Modal } from '../../components/ui/Modal';
+import { Tabs } from '../../components/ui/NavigationWidgets';
 import { ApprovalBadge, StatusBadge } from '../../components/ui/StatusBadge';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -395,31 +396,18 @@ export function TourismReportPage() {
             </section>
 
             {/* Tab Selector */}
-            <div className="flex flex-wrap gap-2 print:hidden" role="tablist" aria-label="Kategori Rekapitulasi">
-              {(
-                [
-                  { id: 'event', label: `Event & Pemesanan (${summary.perbandingan_event.length})` },
-                  { id: 'perizinan', label: `Perizinan (${permits.length})` },
-                  { id: 'kerja_sama', label: `Kerja Sama Tiket (${coops.length})` },
-                  { id: 'dampak', label: `Data Dampak (${impacts.length})` },
-                ] as const
-              ).map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === t.id}
-                  onClick={() => setActiveTab(t.id)}
-                  className={`cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
-                    activeTab === t.id
-                      ? 'border-[#1F3A2E] bg-[#1F3A2E] text-white'
-                      : 'border-[#E1E7DF] bg-white text-[#183B2B] hover:bg-[#FAF7F2]'
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
+            <Tabs
+              ariaLabel="Kategori Rekapitulasi"
+              className="print:hidden"
+              activeId={activeTab}
+              onChange={setActiveTab}
+              items={[
+                { id: 'event', label: `Event & Pemesanan (${summary.perbandingan_event.length})` },
+                { id: 'perizinan', label: `Perizinan (${permits.length})` },
+                { id: 'kerja_sama', label: `Kerja Sama Tiket (${coops.length})` },
+                { id: 'dampak', label: `Data Dampak (${impacts.length})` },
+              ]}
+            />
 
             {/* Tabel Rekapitulasi Aktif */}
             <section className="overflow-hidden rounded-[20px] border border-[#E1E7DF] bg-white shadow-xs">

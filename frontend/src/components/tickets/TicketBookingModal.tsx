@@ -185,9 +185,9 @@ export function TicketBookingModal({ open, event, onClose, onSuccess }: TicketBo
                   aria-label="Kurangi jumlah tiket"
                   disabled={!isValidJumlah || parsedJumlah <= 1}
                   onClick={() => handleChangeJumlah(String(Math.max(1, (parsedJumlah || 1) - 1)))}
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E1E7DF] bg-white text-[#16261F] transition-colors hover:bg-[#183B2B] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E1E7DF] bg-white text-[#16261F] transition-colors hover:bg-[#183B2B] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  <Minus className="h-4 w-4" />
+                  <Minus className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <input
                   id="booking-qty"
@@ -197,16 +197,16 @@ export function TicketBookingModal({ open, event, onClose, onSuccess }: TicketBo
                   step={1}
                   value={jumlahInput}
                   onChange={(e) => handleChangeJumlah(e.target.value)}
-                  className="font-mono-code w-16 rounded-xl border border-[#E1E7DF] bg-white py-1.5 text-center text-sm font-bold text-[#16261F] focus:border-[#2D5241] focus:outline-none"
+                  className="font-mono-code min-h-[40px] w-16 rounded-xl border border-[#E1E7DF] bg-white py-1.5 text-center text-sm font-bold text-[#16261F] focus:border-[#2D5241] focus:outline-none"
                 />
                 <button
                   type="button"
                   aria-label="Tambah jumlah tiket"
                   disabled={isValidJumlah && parsedJumlah >= maxAllowed}
                   onClick={() => handleChangeJumlah(String(Math.min(maxAllowed, (parsedJumlah || 0) + 1)))}
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E1E7DF] bg-white text-[#16261F] transition-colors hover:bg-[#183B2B] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E1E7DF] bg-white text-[#16261F] transition-colors hover:bg-[#183B2B] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             </div>

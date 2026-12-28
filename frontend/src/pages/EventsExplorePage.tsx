@@ -7,8 +7,8 @@ import { Button } from '../components/ui/Button';
 import { EventCard } from '../components/ui/EventCard';
 import { CardGridSkeleton, EmptyState, ErrorState } from '../components/ui/FeedbackStates';
 import { FilterBar } from '../components/ui/FilterBar';
-import { DatePickerField, InputField, SelectField } from '../components/ui/FormFields';
-import { Breadcrumb, Pagination } from '../components/ui/NavigationWidgets';
+import { CheckboxField, DatePickerField, InputField, SelectField } from '../components/ui/FormFields';
+import { Breadcrumb, Pagination, Tabs } from '../components/ui/NavigationWidgets';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { ApiError } from '../lib/apiClient';
 import { eventService, type EventListFilters } from '../services/eventService';
@@ -32,7 +32,9 @@ export function EventsExplorePage() {
 
   const [viewMode, setViewMode] = useState<ViewMode>(initialView);
   const [q, setQ] = useState(searchParams.get('q') || '');
+  const [debouncedQ, setDebouncedQ] = useState(searchParams.get('q') || '');
   const [lokasi, setLokasi] = useState(searchParams.get('lokasi') || '');
+  const [debouncedLokasi, setDebouncedLokasi] = useState(searchParams.get('lokasi') || '');
   const [dari, setDari] = useState(searchParams.get('dari') || '');
   const [sampai, setSampai] = useState(searchParams.get('sampai') || '');
   const [pricePreset, setPricePreset] = useState<PricePreset>((searchParams.get('harga') as PricePreset) || '');
@@ -71,14 +73,26 @@ export function EventsExplorePage() {
     setSearchParams(next, { replace: true });
   }, [viewMode, q, lokasi, dari, sampai, pricePreset, statusWaktu, onlyBookable, sort, offset, setSearchParams]);
 
+  useEffect(() => {
+    document.title = 'Jelajahi Event & Kalender | EventJogja';
+  }, []);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      setDebouncedQ(q);
+      setDebouncedLokasi(lokasi);
+    }, 220);
+    return () => window.clearTimeout(t);
+  }, [q, lokasi]);
+
   const fetchEvents = useCallback(async () => {
     setLoading(true);
     setErrorMsg(null);
     setIsNetworkErr(false);
     try {
       const filters: EventListFilters = {
-        q: q.trim() || undefined,
-        lokasi: lokasi.trim() || undefined,
+        q: debouncedQ.trim() || undefined,
+        lokasi: debouncedLokasi.trim() || undefined,
         dari: dari || undefined,
         sampai: sampai || undefined,
         harga_min: pricePreset === 'berbayar' ? 1 : undefined,
@@ -102,7 +116,7 @@ export function EventsExplorePage() {
     } finally {
       setLoading(false);
     }
-  }, [q, lokasi, dari, sampai, pricePreset, statusWaktu, onlyBookable, sort, offset]);
+  }, [debouncedQ, debouncedLokasi, dari, sampai, pricePreset, statusWaktu, onlyBookable, sort, offset]);
 
   const fetchCalendarEvents = useCallback(async () => {
     setCalendarLoading(true);
@@ -117,10 +131,7 @@ export function EventsExplorePage() {
   }, []);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      void fetchEvents();
-    }, 200);
-    return () => window.clearTimeout(timer);
+    void fetchEvents();
   }, [fetchEvents]);
 
   useEffect(() => {
@@ -129,7 +140,9 @@ export function EventsExplorePage() {
 
   function resetFilters() {
     setQ('');
+    setDebouncedQ('');
     setLokasi('');
+    setDebouncedLokasi('');
     setDari('');
     setSampai('');
     setPricePreset('');
@@ -147,6 +160,9 @@ export function EventsExplorePage() {
           src="/images/figma/portal-banner.jpg"
           alt=""
           aria-hidden="true"
+          width={1280}
+          height={360}
+          decoding="async"
           className="absolute inset-0 h-full w-full object-cover opacity-25"
         />
         <div className="relative mx-auto max-w-[1152px] px-4 py-12 sm:px-6 sm:py-16">
@@ -167,35 +183,18 @@ export function EventsExplorePage() {
           <Breadcrumb items={[{ label: 'Beranda', to: '/' }, { label: 'Event & Tiket' }]} />
 
           {/* Mode Tampilan */}
-          <div
-            role="tablist"
-            aria-label="Mode tampilan eksplorasi"
-            className="mb-4 inline-flex rounded-full border border-[#E1E7DF] bg-white p-1 shadow-xs"
-          >
-            {(
-              [
-                { id: 'semua', label: 'Kalender & Daftar', icon: <SlidersHorizontal className="h-3.5 w-3.5" /> },
-                { id: 'daftar', label: 'Daftar Event', icon: <LayoutGrid className="h-3.5 w-3.5" /> },
-                { id: 'kalender', label: 'Kalender', icon: <CalendarDays className="h-3.5 w-3.5" /> },
-              ] as const
-            ).map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                role="tab"
-                aria-selected={viewMode === m.id}
-                onClick={() => setViewMode(m.id)}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 ${
-                  viewMode === m.id
-                    ? 'bg-[#183B2B] text-white'
-                    : 'text-[#16261F] hover:bg-[#FAF7F2]'
-                }`}
-              >
-                {m.icon}
-                <span>{m.label}</span>
-              </button>
-            ))}
-          </div>
+          <Tabs
+            ariaLabel="Mode tampilan eksplorasi"
+            variant="segmented"
+            className="mb-4"
+            activeId={viewMode}
+            onChange={setViewMode}
+            items={[
+              { id: 'semua', label: 'Kalender & Daftar', icon: <SlidersHorizontal className="h-3.5 w-3.5" /> },
+              { id: 'daftar', label: 'Daftar Event', icon: <LayoutGrid className="h-3.5 w-3.5" /> },
+              { id: 'kalender', label: 'Kalender', icon: <CalendarDays className="h-3.5 w-3.5" /> },
+            ]}
+          />
         </div>
 
         {/* Bagian Kalender Interaktif */}
@@ -290,9 +289,9 @@ export function EventsExplorePage() {
               </FilterBar>
 
               {/* Baris Filter Tanggal & Ketersediaan Tiket */}
-              <div className="flex flex-wrap items-end justify-between gap-4 rounded-[18px] border border-[#E1E7DF] bg-white px-4 py-3">
-                <div className="flex flex-wrap items-end gap-3">
-                  <div className="w-40">
+              <div className="flex flex-wrap items-end justify-between gap-4 rounded-[18px] border border-[#E1E7DF] bg-white px-4 py-3.5">
+                <div className="grid w-full gap-3 sm:flex sm:w-auto sm:flex-wrap sm:items-end">
+                  <div className="w-full sm:w-44">
                     <DatePickerField
                       label="Dari Tanggal"
                       value={dari}
@@ -302,7 +301,7 @@ export function EventsExplorePage() {
                       }}
                     />
                   </div>
-                  <div className="w-40">
+                  <div className="w-full sm:w-44">
                     <DatePickerField
                       label="Sampai Tanggal"
                       value={sampai}
@@ -314,18 +313,14 @@ export function EventsExplorePage() {
                   </div>
                 </div>
 
-                <label className="inline-flex cursor-pointer items-center gap-2.5 pb-2 text-xs font-semibold text-[#16261F]">
-                  <input
-                    type="checkbox"
-                    checked={onlyBookable}
-                    onChange={(e) => {
-                      setOnlyBookable(e.target.checked);
-                      setOffset(0);
-                    }}
-                    className="h-4 w-4 rounded border-[#E1E7DF] accent-[#183B2B]"
-                  />
-                  <span>Hanya event yang tiketnya bisa dipesan sekarang</span>
-                </label>
+                <CheckboxField
+                  checked={onlyBookable}
+                  onChange={(e) => {
+                    setOnlyBookable(e.target.checked);
+                    setOffset(0);
+                  }}
+                  label="Hanya event yang tiketnya bisa dipesan sekarang"
+                />
               </div>
             </div>
 

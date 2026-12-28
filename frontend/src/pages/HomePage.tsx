@@ -31,31 +31,36 @@ export function HomePage() {
     setErrorMsg(null);
     setIsNetworkErr(false);
     try {
-      const [popRes, upRes, bookableRes] = await Promise.all([
-        eventService.list({ sort: 'populer', limit: 3 }),
-        eventService.list({ status_waktu: 'akan_datang', sort: 'tanggal_asc', limit: 4 }),
-        eventService.list({ hanya_bisa_dipesan: 'true', limit: 1 }),
-      ]);
+      // Ambil daftar event publik berizin dalam satu panggilan efisien untuk menghindari duplikasi request
+      const allRes = await eventService.list({ sort: 'populer', limit: 24 });
+      const items = allRes.data;
+      const total = allRes.meta?.total ?? items.length;
 
-      setPopularEvents(popRes.data);
-      setTotalPublicEvents(popRes.meta?.total ?? popRes.data.length);
-      setBookableCount(bookableRes.meta?.total ?? bookableRes.data.length);
+      setPopularEvents(items.slice(0, 3));
+      setTotalPublicEvents(total);
+      setBookableCount(items.filter((ev) => ev.bisa_dipesan).length);
 
-      if (upRes.data.length > 0) {
-        setUpcomingEvents(upRes.data);
+      const upcomingFromBatch = [...items]
+        .filter((ev) => ev.akan_datang || ev.sedang_berlangsung)
+        .sort((a, b) => a.tanggal_mulai.localeCompare(b.tanggal_mulai))
+        .slice(0, 4);
+
+      if (upcomingFromBatch.length > 0) {
+        setUpcomingEvents(upcomingFromBatch);
         setShowingFallbackArchive(false);
       } else {
-        // Apabila seluruh event berizin saat ini sudah selesai, tampilkan event terverifikasi terdaftar secara transparan
-        const ongoingOrAll = await eventService.list({ sort: 'tanggal_desc', limit: 4 });
-        setUpcomingEvents(ongoingOrAll.data);
-        setShowingFallbackArchive(ongoingOrAll.data.length > 0);
+        const archiveSorted = [...items]
+          .sort((a, b) => b.tanggal_mulai.localeCompare(a.tanggal_mulai))
+          .slice(0, 4);
+        setUpcomingEvents(archiveSorted);
+        setShowingFallbackArchive(archiveSorted.length > 0);
       }
     } catch (err) {
       if (err instanceof ApiError) {
         setErrorMsg(err.message);
         setIsNetworkErr(err.isNetworkError);
       } else {
-        setErrorMsg('Gagal memuat data event dari server.');
+        setErrorMsg('Gagal memuat informasi acara pariwisata.');
       }
     } finally {
       setLoading(false);
@@ -63,6 +68,7 @@ export function HomePage() {
   };
 
   useEffect(() => {
+    document.title = 'EventJogja | Kalender Event & Evaluasi Dampak Pariwisata Yogyakarta';
     void loadData();
   }, []);
 
@@ -75,25 +81,29 @@ export function HomePage() {
   return (
     <PublicLayout>
       {/* 1. Hero Section sesuai Figma Landing Page UTAMA */}
-      <section className="mx-auto max-w-[1152px] px-4 pt-4">
-        <div className="relative overflow-hidden rounded-[32px] bg-[#16261F] text-[#FAF7F2] shadow-xl">
+      <section className="mx-auto max-w-[1152px] px-3 pt-3 sm:px-4 sm:pt-4">
+        <div className="relative overflow-hidden rounded-[28px] bg-[#16261F] text-[#FAF7F2] shadow-xl sm:rounded-[32px]">
           <img
             src="/images/figma/hero-jogja.jpg"
-            alt="Suasana festival budaya malam di Yogyakarta"
+            alt="Suasana ruang pameran seni dan pertunjukan budaya di Yogyakarta"
+            width={1280}
+            height={720}
+            fetchPriority="high"
+            decoding="async"
             className="absolute inset-0 h-full w-full object-cover"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#16261F]/92 via-[#16261F]/74 to-[#16261F]/40"
+            className="absolute inset-0 bg-gradient-to-r from-[#16261F]/94 via-[#16261F]/78 to-[#16261F]/45"
           />
 
-          <div className="relative grid gap-8 px-6 py-12 sm:px-12 sm:py-16 lg:grid-cols-12 lg:items-end lg:py-20">
+          <div className="relative grid gap-8 px-5 py-10 sm:px-12 sm:py-16 lg:grid-cols-12 lg:items-end lg:py-20">
             <div className="lg:col-span-8">
               <h1 className="font-display-jogja text-4xl leading-[1.06] font-normal tracking-tight text-[#FAF7F2] sm:text-6xl lg:text-[72px]">
                 Jelajahi Budaya Jogja.
               </h1>
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#FAF7F2]/90 sm:text-xl">
-                Kelola event wisata, perizinan, dan evaluasi dampak dalam satu pintu.
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#FAF7F2]/95 sm:text-xl">
+                Temukan agenda seni dan tradisi Yogyakarta, kelola perizinan acara, serta pantau dampak pariwisata dalam satu pintu.
               </p>
 
               {/* Hero Search Bar */}
@@ -101,7 +111,7 @@ export function HomePage() {
                 onSubmit={handleHeroSearch}
                 role="search"
                 aria-label="Cari event pariwisata"
-                className="mt-7 flex max-w-xl flex-col gap-2.5 rounded-2xl border border-white/20 bg-white/95 p-2 shadow-lg sm:flex-row sm:items-center sm:rounded-full"
+                className="mt-7 flex max-w-xl flex-col gap-2 rounded-2xl border border-white/25 bg-white/95 p-2 shadow-lg sm:flex-row sm:items-center sm:rounded-full"
               >
                 <div className="relative flex flex-1 items-center">
                   <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#5A6860]" aria-hidden="true" />
@@ -109,9 +119,9 @@ export function HomePage() {
                     type="search"
                     value={heroQuery}
                     onChange={(e) => setHeroQuery(e.target.value)}
-                    placeholder="Cari nama event atau lokasi di Yogyakarta..."
+                    placeholder="Cari acara atau lokasi di Jogja..."
                     aria-label="Cari nama event atau lokasi"
-                    className="w-full rounded-full bg-transparent py-2.5 pr-4 pl-10 text-sm text-[#16261F] placeholder:text-[#5A6860]/80 focus:outline-none"
+                    className="min-h-[42px] w-full rounded-full bg-transparent py-2 pr-3 pl-9 text-sm text-[#16261F] placeholder:text-[#5A6860]/85 focus:outline-none sm:pr-4 sm:pl-10"
                   />
                 </div>
                 <Button type="submit" variant="primary" size="md" className="shrink-0">
@@ -145,7 +155,7 @@ export function HomePage() {
             {/* Kartu Ringkasan Data Aktual (tanpa angka fiktif) */}
             <div className="lg:col-span-4 lg:flex lg:justify-end">
               <div className="w-full max-w-xs rounded-[24px] border border-[#FAF7F2]/25 bg-[#FAF7F2]/95 p-5 text-[#16261F] shadow-lg backdrop-blur-md">
-                <p className="text-[11px] font-bold tracking-widest text-[#8B672D] uppercase">DATA EVENT TERVERIFIKASI</p>
+                <p className="text-[11px] font-bold tracking-widest text-[#8B672D] uppercase">KALENDER RESMI KOTA JOGJA</p>
                 {loading ? (
                   <div className="mt-3 space-y-2">
                     <Skeleton className="h-7 w-28" />
@@ -161,8 +171,8 @@ export function HomePage() {
                     </div>
                     <p className="mt-1.5 text-xs leading-relaxed text-[#5A6860]">
                       {bookableCount && bookableCount > 0
-                        ? `${bookableCount} event aktif tersedia untuk pemesanan e-tiket daring saat ini.`
-                        : 'Seluruh event publik telah melalui verifikasi izin Dinas Pariwisata.'}
+                        ? `${bookableCount} acara membuka pemesanan e-tiket daring saat ini.`
+                        : 'Seluruh acara yang tampil telah memperoleh izin resmi Dinas Pariwisata.'}
                     </p>
                   </>
                 )}
@@ -175,21 +185,25 @@ export function HomePage() {
       {/* 2. Sorotan Event / Acara Populer sesuai Figma */}
       <section className="mx-auto mt-14 max-w-[1152px] px-4">
         <div className="grid items-center gap-8 lg:grid-cols-12">
-          <div className="overflow-hidden rounded-[32px] border border-[#E1E7DF] bg-[#EAE0D3] shadow-sm lg:col-span-4">
+          <div className="overflow-hidden rounded-[28px] border border-[#E1E7DF] bg-[#EAE0D3] shadow-sm sm:rounded-[32px] lg:col-span-4">
             <img
               src="/images/figma/prambanan-jazz.jpg"
-              alt="Sorotan pertunjukan seni dan budaya Yogyakarta"
+              alt="Panggung pertunjukan seni dan musik di latar cagar budaya Yogyakarta"
+              width={800}
+              height={640}
+              loading="lazy"
+              decoding="async"
               className="aspect-[5/4] h-full w-full object-cover"
             />
           </div>
 
           <div className="lg:col-span-4">
             <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">SOROTAN EVENT</p>
-            <h2 className="font-display-jogja mt-2 text-4xl leading-tight text-[#2D5241]">
+            <h2 className="font-display-jogja mt-2 text-3xl leading-tight text-[#2D5241] sm:text-4xl">
               Jelajahi acara populer
             </h2>
             <p className="mt-3 text-base leading-relaxed text-[#5A6860]">
-              Dari tradisi klasik hingga kreasi seni masa kini yang telah terverifikasi di berbagai sudut Yogyakarta.
+              Dari perayaan tradisi Keraton hingga pameran seni kontemporer yang telah terverifikasi di berbagai sudut Yogyakarta.
             </p>
             <div className="mt-6">
               <Link to="/events?sort=populer">
@@ -213,18 +227,22 @@ export function HomePage() {
             ) : popularEvents.length === 0 ? (
               <EmptyState
                 title="Belum ada sorotan event"
-                description="Event berizin resmi yang dipublikasikan akan tampil di sini."
+                description="Acara berizin resmi yang dipublikasikan akan tampil di sini."
               />
             ) : (
               popularEvents.map((ev) => (
                 <Link
                   key={ev.id_event}
                   to={`/events/${ev.id_event}`}
-                  className="group flex items-center gap-4 rounded-[28px] border border-[#DCE5D6] bg-white p-3.5 shadow-xs transition-all duration-200 hover:border-[#2D5241] hover:shadow-md"
+                  className="group flex items-center gap-4 rounded-[28px] border border-[#DCE5D6] bg-white p-3.5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2D5241] hover:shadow-md"
                 >
                   <img
                     src={getEventIllustration(ev.nama_event, ev.lokasi, ev.id_event)}
-                    alt={ev.nama_event}
+                    alt={`Poster acara ${ev.nama_event}`}
+                    width={64}
+                    height={64}
+                    loading="lazy"
+                    decoding="async"
                     className="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-[#FAF7F2]"
                   />
                   <div className="min-w-0 flex-1">
@@ -242,7 +260,7 @@ export function HomePage() {
                     </p>
                   </div>
                   <ArrowRight
-                    className="h-4 w-4 shrink-0 text-[#8B672D] transition-transform group-hover:translate-x-0.5"
+                    className="h-4 w-4 shrink-0 text-[#8B672D] transition-transform duration-200 group-hover:translate-x-0.5"
                     aria-hidden="true"
                   />
                 </Link>
@@ -254,11 +272,15 @@ export function HomePage() {
 
       {/* 3. Banner Ajakan Penyelenggara sesuai Figma Card cepat penyelenggara */}
       <section className="mx-auto mt-14 max-w-[1152px] px-4">
-        <div className="relative overflow-hidden rounded-[32px] border border-[#C49A5A] bg-[#1F3A2E] px-6 py-10 text-[#FAF7F2] shadow-md sm:px-12 sm:py-12">
+        <div className="relative overflow-hidden rounded-[28px] border border-[#C49A5A] bg-[#1F3A2E] px-6 py-10 text-[#FAF7F2] shadow-md sm:rounded-[32px] sm:px-12 sm:py-12">
           <img
             src="/images/figma/portal-banner.jpg"
             alt=""
             aria-hidden="true"
+            width={1280}
+            height={420}
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 h-full w-full object-cover opacity-20"
           />
           <div className="relative max-w-3xl">
@@ -267,7 +289,7 @@ export function HomePage() {
               Perizinan Event Mudah. Ajukan Izin dan Kelola Tiket Secara Daring.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#DCE5D6] sm:text-base">
-              Portal terpadu bagi penyelenggara acara untuk mengelola perizinan event dan kerja sama penjualan tiket di Kota Yogyakarta.
+              Layanan satu pintu bagi komunitas, promotor, dan pengelola budaya untuk mengajukan izin penyelenggaraan acara serta kemitraan e-tiket resmi di Kota Yogyakarta.
             </p>
             <div className="mt-6">
               <Link to={user?.peran === 'penyelenggara' ? '/penyelenggara' : '/login?tab=portal'}>
@@ -291,13 +313,13 @@ export function HomePage() {
             </h2>
             {showingFallbackArchive && (
               <p className="mt-1 text-xs text-[#5A6860]">
-                Belum ada jadwal baru mendatang di database; menampilkan daftar event berizin yang tercatat di sistem.
+                Menampilkan acara budaya dan pariwisata berizin resmi yang terdaftar pada kalender EventJogja.
               </p>
             )}
           </div>
           <Link
             to="/events?view=kalender"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-[#16261F] hover:text-[#2D5241] hover:underline"
+            className="inline-flex min-h-[38px] items-center gap-1.5 text-sm font-bold text-[#16261F] hover:text-[#2D5241] hover:underline"
           >
             Lihat Kalender
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -316,10 +338,10 @@ export function HomePage() {
         ) : upcomingEvents.length === 0 ? (
           <EmptyState
             title="Belum Ada Event Publik"
-            description="Saat ini belum ada event yang telah disetujui izinnya untuk ditampilkan ke publik."
+            description="Saat ini belum ada acara yang telah disetujui izinnya untuk ditampilkan ke publik."
             action={
               <Link to="/events">
-                <Button variant="secondary">Buka Halaman Eksplorasi</Button>
+                <Button variant="secondary">Jelajahi Event</Button>
               </Link>
             }
           />
@@ -366,7 +388,7 @@ export function HomePage() {
               </div>
               <h3 className="mt-4 text-base font-bold text-[#16261F]">E-Ticket &amp; Kuota Transparan</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-[#5A6860]">
-                Wisatawan memperoleh kode e-tiket unik yang diterbitkan server dengan validasi kuota kerja sama secara langsung.
+                Wisatawan memperoleh kode e-tiket resmi dengan kuota pemesanan yang tercatat secara transparan untuk setiap acara mitra.
               </p>
             </div>
 
@@ -383,11 +405,11 @@ export function HomePage() {
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E1E7DF] pt-5 text-xs text-[#5A6860]">
             <span className="inline-flex items-center gap-1.5">
-              <CalendarCheck2 className="h-4 w-4 text-[#2D5241]" aria-hidden="true" />
-              Kategori acara dan ulasan pengunjung tersedia pada pengembangan tahap lanjutan sesuai peta jalan sistem.
+              <CalendarCheck2 className="h-4 w-4 shrink-0 text-[#2D5241]" aria-hidden="true" />
+              Seluruh jadwal, lokasi, dan informasi harga tiket bersumber langsung dari penyelenggara acara terverifikasi di Yogyakarta.
             </span>
             <Link to="/events" className="font-bold text-[#183B2B] hover:underline">
-              Mulai Jelajahi Event →
+              Jelajahi Event
             </Link>
           </div>
         </div>

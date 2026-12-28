@@ -162,7 +162,7 @@ export function StaffDashboardPage() {
                 Selamat bertugas, {user?.nama ?? 'Staf Dinas'}
               </h2>
               <p className="mt-1 text-sm text-[#5A6860]">
-                {user?.email} · Seluruh angka statistik dihitung langsung dari total data database aktual.
+                {user?.email} · Seluruh ringkasan dihitung dari data perizinan, pemesanan, dan evaluasi terkini.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
@@ -295,8 +295,7 @@ export function StaffDashboardPage() {
                     Distribusi Status Pengajuan Izin &amp; Kerja Sama Tiket
                   </h3>
                   <p className="mt-1 text-xs text-[#5A6860]">
-                    Satuan: jumlah pengajuan tercatat pada seluruh tabel <code className="font-mono-code">izin_event</code>{' '}
-                    dan <code className="font-mono-code">kerja_sama_tiket</code>.
+                    Satuan: jumlah pengajuan perizinan event dan kerja sama penjualan tiket yang tercatat di sistem.
                   </p>
                 </div>
                 <Link to="/staf/laporan">

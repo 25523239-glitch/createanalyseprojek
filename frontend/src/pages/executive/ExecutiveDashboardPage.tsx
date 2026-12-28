@@ -218,7 +218,7 @@ export function ExecutiveDashboardPage() {
   return (
     <DashboardLayout
       customTitle="Dashboard Eksekutif Evaluasi Dampak"
-      customSubtitle="Ringkasan strategis perizinan, pemesanan tiket, dan evaluasi dampak pariwisata Kota Yogyakarta berbasis data aktual database (Read-Only)."
+      customSubtitle="Ringkasan strategis perizinan, pemesanan tiket, dan evaluasi dampak pariwisata Kota Yogyakarta (Read-Only)."
       breadcrumbs={[{ label: 'Beranda', to: '/' }, { label: 'Dashboard Eksekutif Kepala Dinas' }]}
     >
       <div className="space-y-6">
@@ -359,7 +359,7 @@ export function ExecutiveDashboardPage() {
                     ? formatRupiahAngka(summary.dampak_pariwisata.rata_pengeluaran_rupiah)
                     : '—'
                 }
-                subtitle="Indikator asli pengeluaran_rata_rata (Rp) tanpa dikalikan lama tinggal — definisi per-hari vs per-kunjungan perlu klarifikasi kebijakan."
+                subtitle="Indikator asli rata-rata pengeluaran wisatawan (Rp) tanpa dikalikan lama tinggal; pembedaan satuan per hari vs per kunjungan memerlukan penetapan kebijakan."
                 badge={<BarChart3 className="h-5 w-5 text-[#2D5241]" aria-hidden="true" />}
               />
               <StatCard
@@ -520,7 +520,7 @@ export function ExecutiveDashboardPage() {
                 Perbandingan Pengeluaran Rata-rata Antar-Event
               </h3>
               <p className="mt-1 text-xs text-[#5A6860]">
-                Satuan: Rupiah (IDR) sesuai nilai asli kolom <code className="font-mono-code">pengeluaran_rata_rata</code>.
+                Satuan: Rupiah (IDR) berdasarkan nilai rata-rata pengeluaran wisatawan yang tercatat pada evaluasi dampak.
               </p>
               {spendBarData.length === 0 ? (
                 <div className="mt-4">
@@ -564,7 +564,7 @@ export function ExecutiveDashboardPage() {
                   Tren Pengunjung &amp; Lama Tinggal
                 </h3>
                 <p className="mt-1 text-xs text-[#5A6860]">
-                  Berdasarkan urutan kronologis <code className="font-mono-code">tanggal_catat</code> (orang &amp; hari).
+                  Berdasarkan urutan kronologis tanggal pencatatan evaluasi dampak (orang &amp; hari).
                 </p>
                 {impactTrendData.length === 0 ? (
                   <div className="mt-4">
@@ -615,7 +615,7 @@ export function ExecutiveDashboardPage() {
                 <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Line Chart · Tren Tiket</p>
                 <h3 className="mt-1 font-editorial text-2xl font-bold text-[#16261F]">Tren Pemesanan Tiket</h3>
                 <p className="mt-1 text-xs text-[#5A6860]">
-                  Satuan: lembar tiket dipesan per tanggal transaksi <code className="font-mono-code">tanggal_pesan</code>.
+                  Satuan: lembar tiket dipesan berdasarkan tanggal transaksi pemesanan.
                 </p>
                 {bookingTrendData.length === 0 ? (
                   <div className="mt-4">
@@ -653,9 +653,9 @@ export function ExecutiveDashboardPage() {
             {/* C. DONUT CHARTS: Status Izin, Status Kerja Sama, Cakupan Evaluasi */}
             <section className="grid gap-6 md:grid-cols-3">
               {[
-                { title: 'Distribusi Status Izin', subtitle: 'Pengajuan izin_event', data: permitPieData, colors: PIE_STATUS_COLORS },
-                { title: 'Distribusi Kerja Sama Tiket', subtitle: 'Pengajuan kerja_sama_tiket', data: coopPieData, colors: PIE_STATUS_COLORS },
-                { title: 'Persentase Event Dievaluasi', subtitle: 'Cakupan data_dampak', data: evalPieData, colors: PIE_EVAL_COLORS },
+                { title: 'Distribusi Status Izin', subtitle: 'Komposisi pengajuan perizinan event', data: permitPieData, colors: PIE_STATUS_COLORS },
+                { title: 'Distribusi Kerja Sama Tiket', subtitle: 'Komposisi pengajuan kemitraan tiket', data: coopPieData, colors: PIE_STATUS_COLORS },
+                { title: 'Persentase Event Dievaluasi', subtitle: 'Cakupan pencatatan evaluasi dampak', data: evalPieData, colors: PIE_EVAL_COLORS },
               ].map((pie) => (
                 <div key={pie.title} className="min-w-0 rounded-[24px] border border-[#E1E7DF] bg-white p-5 shadow-xs">
                   <p className="text-[11px] font-bold tracking-widest text-[#8B672D] uppercase">Donut Chart</p>
@@ -754,7 +754,7 @@ export function ExecutiveDashboardPage() {
 
                 <div className="mt-4 space-y-4">
                   <div>
-                    <p className="mb-2 text-xs font-bold text-[#1F3A2E]">Event Lama Tinggal di Atas Rata-rata (Q6)</p>
+                    <p className="mb-2 text-xs font-bold text-[#1F3A2E]">Event Lama Tinggal di Atas Rata-rata</p>
                     {aboveAvgStay.length === 0 ? (
                       <p className="text-xs text-[#5A6860]">Belum ada event di atas rata-rata pada filter ini.</p>
                     ) : (
@@ -773,7 +773,7 @@ export function ExecutiveDashboardPage() {
                   </div>
 
                   <div>
-                    <p className="mb-2 text-xs font-bold text-[#1F3A2E]">Event dengan Tiket Terbanyak (Q5)</p>
+                    <p className="mb-2 text-xs font-bold text-[#1F3A2E]">Event dengan Tiket Terbanyak</p>
                     {topEvents.length === 0 ? (
                       <p className="text-xs text-[#5A6860]">Belum ada pemesanan tiket pada filter ini.</p>
                     ) : (
@@ -802,27 +802,23 @@ export function ExecutiveDashboardPage() {
                   <p className="font-bold text-[#16261F]">Catatan Metodologi &amp; Integritas Perhitungan KPI</p>
                   <ul className="list-disc space-y-1 pl-4">
                     <li>
-                      <strong>Anti Double-Counting Pengunjung:</strong> Apabila satu event memiliki beberapa baris
-                      pencatatan berkala di <code className="font-mono-code">data_dampak</code> (misalnya pencatatan
-                      tengah acara dan pasca acara), KPI <em>Total Pengunjung</em> mengambil snapshot pencatatan{' '}
-                      <strong>terbaru per event</strong> ({formatAngka(totalPengunjungUtama)} orang), terpisah dari
-                      akumulasi mentah semua baris ({formatAngka(summary.dampak_pariwisata.total_pengunjung_tercatat)}{' '}
-                      orang).
+                      <strong>Anti Double-Counting Pengunjung:</strong> Apabila satu event memiliki beberapa laporan
+                      evaluasi berkala (misalnya pencatatan tengah acara dan pasca acara), KPI <em>Total Pengunjung</em>{' '}
+                      mengambil snapshot pencatatan <strong>terbaru per event</strong> ({formatAngka(totalPengunjungUtama)}{' '}
+                      orang), terpisah dari akumulasi mentah seluruh baris laporan (
+                      {formatAngka(summary.dampak_pariwisata.total_pengunjung_tercatat)} orang).
                     </li>
                     <li>
                       <strong>Pemisahan Pengunjung vs Tiket:</strong> Jumlah pemesanan tiket ({formatAngka(summary.pemesanan_tiket.total_tiket_dipesan)} tiket) tidak pernah dianggap sebagai jumlah pengunjung aktual, dan nilai pemesanan tiket ({formatRupiahAngka(summary.pemesanan_tiket.nilai_pesanan_bruto)}) adalah nilai transaksi bruto sebelum verifikasi pembayaran.
                     </li>
                     <li>
-                      <strong>Data Kosong Tidak Dihitung Nol:</strong> Kolom opsional seperti{' '}
-                      <code className="font-mono-code">persepsi_warga_persen</code> yang bernilai{' '}
-                      <code className="font-mono-code">NULL</code> diabaikan oleh <code className="font-mono-code">AVG()</code>{' '}
-                      dan tidak dianggap 0%.
+                      <strong>Data Kosong Tidak Dihitung Nol:</strong> Indikator survei opsional seperti persentase
+                      persepsi masyarakat yang belum diisi diabaikan dalam perhitungan rata-rata dan tidak dianggap 0%.
                     </li>
                     <li>
-                      <strong>Definisi Pengeluaran Wisatawan:</strong> Skema database menyimpan kolom{' '}
-                      <code className="font-mono-code">pengeluaran_rata_rata</code> dalam Rupiah tanpa membedakan
-                      secara eksplisit satuan <em>per hari</em> vs <em>per kunjungan</em>. Indikator ditampilkan dalam
-                      nilai aslinya tanpa dikalikan lama tinggal.
+                      <strong>Definisi Pengeluaran Wisatawan:</strong> Indikator rata-rata pengeluaran wisatawan
+                      disimpan dalam satuan Rupiah tanpa pembedaan eksplisit antara pengeluaran <em>per hari</em> vs{' '}
+                      <em>per kunjungan</em>. Nilai ditampilkan apa adanya tanpa dikalikan lama tinggal.
                     </li>
                   </ul>
                 </div>

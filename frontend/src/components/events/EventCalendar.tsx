@@ -174,17 +174,17 @@ export function EventCalendar({ events, loading = false }: EventCalendarProps) {
                   type="button"
                   onClick={handlePrevMonth}
                   aria-label="Bulan sebelumnya"
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#E1E7DF] bg-white text-[#16261F] transition-colors duration-200 hover:bg-[#183B2B] hover:text-white"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E1E7DF] bg-white text-[#16261F] transition-colors duration-200 hover:bg-[#183B2B] hover:text-white"
                 >
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={handleNextMonth}
                   aria-label="Bulan berikutnya"
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#E1E7DF] bg-white text-[#16261F] transition-colors duration-200 hover:bg-[#183B2B] hover:text-white"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E1E7DF] bg-white text-[#16261F] transition-colors duration-200 hover:bg-[#183B2B] hover:text-white"
                 >
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
@@ -224,7 +224,7 @@ export function EventCalendar({ events, loading = false }: EventCalendarProps) {
               <button
                 type="button"
                 onClick={handleGoToday}
-                className="cursor-pointer rounded-full border border-[#E1E7DF] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#183B2B] transition-colors duration-200 hover:bg-[#183B2B] hover:text-white"
+                className="min-h-[36px] rounded-full border border-[#E1E7DF] bg-white px-3 py-1.5 text-xs font-semibold text-[#183B2B] transition-colors duration-200 hover:bg-[#183B2B] hover:text-white"
               >
                 Hari Ini
               </button>

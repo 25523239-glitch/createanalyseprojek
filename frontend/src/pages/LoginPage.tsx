@@ -5,6 +5,7 @@ import { PublicLayout } from '../components/layout/PublicLayout';
 import { Button } from '../components/ui/Button';
 import { StateAlert } from '../components/ui/FeedbackStates';
 import { InputField } from '../components/ui/FormFields';
+import { Tabs } from '../components/ui/NavigationWidgets';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { ApiError } from '../lib/apiClient';
@@ -33,6 +34,10 @@ export function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; kataSandi?: string }>({});
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    document.title = 'Masuk Akun | EventJogja';
+  }, []);
 
   useEffect(() => {
     const paramTab = searchParams.get('tab');
@@ -107,8 +112,8 @@ export function LoginPage() {
             <StateAlert
               variant="warning"
               className="mb-6"
-              title="Sesi Berakhir"
-              message="Sesi login Anda telah berakhir atau token tidak valid. Silakan masuk kembali untuk melanjutkan."
+              title="Sesi Masuk Berakhir"
+              message="Sesi masuk Anda telah berakhir demi keamanan akun. Silakan masuk kembali untuk melanjutkan."
             />
           )}
 
@@ -137,33 +142,20 @@ export function LoginPage() {
             {/* Kolom Kiri Form */}
             <div className="p-6 sm:p-10 md:col-span-7">
               <p className="text-[11px] font-bold tracking-widest text-[#5A6860] uppercase">PILIH PERAN MASUK</p>
-              <div role="tablist" aria-label="Pilih jenis portal masuk" className="mt-2.5 flex flex-wrap gap-2">
-                {(
-                  [
-                    { id: 'wisatawan', label: 'Wisatawan' },
-                    { id: 'penyelenggara', label: 'Penyelenggara Event' },
-                    { id: 'dinas', label: 'Dinas Pariwisata' },
-                  ] as const
-                ).map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={tab === item.id}
-                    onClick={() => {
-                      setTab(item.id);
-                      setErrorMsg(null);
-                    }}
-                    className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                      tab === item.id
-                        ? 'bg-[#1F3A2E] text-white'
-                        : 'border border-[#E1E7DF] bg-[#FAF7F2] text-[#16261F] hover:bg-[#EAE0D3]'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
+              <Tabs
+                ariaLabel="Pilih jenis portal masuk"
+                className="mt-2.5"
+                activeId={tab}
+                onChange={(nextTab) => {
+                  setTab(nextTab);
+                  setErrorMsg(null);
+                }}
+                items={[
+                  { id: 'wisatawan', label: 'Wisatawan' },
+                  { id: 'penyelenggara', label: 'Penyelenggara Event' },
+                  { id: 'dinas', label: 'Dinas Pariwisata' },
+                ]}
+              />
 
               <h1 className="mt-6 font-editorial text-3xl font-semibold text-[#16261F] sm:text-4xl">
                 {tabTitles[tab]}
@@ -267,6 +259,10 @@ export function LoginPage() {
                 src="/images/figma/portal-banner.jpg"
                 alt=""
                 aria-hidden="true"
+                width={640}
+                height={800}
+                loading="lazy"
+                decoding="async"
                 className="absolute inset-0 h-full w-full object-cover opacity-30"
               />
               <div className="relative">

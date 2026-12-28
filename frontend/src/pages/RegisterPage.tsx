@@ -25,6 +25,10 @@ export function RegisterPage() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  React.useEffect(() => {
+    document.title = 'Daftar Akun | EventJogja';
+  }, []);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErrorMsg(null);
@@ -130,7 +134,7 @@ export function RegisterPage() {
                   label="Daftar sebagai"
                   value={peran}
                   onChange={(e) => setPeran(e.target.value as 'wisatawan' | 'penyelenggara')}
-                  hint="Akun staf dan kepala dinas dibuat langsung melalui administrator database."
+                  hint="Pendaftaran mandiri tersedia bagi Wisatawan dan Penyelenggara Event. Akun kedinasan dikelola secara internal oleh Dinas Pariwisata."
                 >
                   <option value="wisatawan">Wisatawan (Pesan Tiket &amp; Jelajahi Event)</option>
                   <option value="penyelenggara">Penyelenggara Event (Kelola Event &amp; Ajukan Izin)</option>
@@ -189,6 +193,10 @@ export function RegisterPage() {
                 src="/images/figma/portal-banner.jpg"
                 alt=""
                 aria-hidden="true"
+                width={640}
+                height={800}
+                loading="lazy"
+                decoding="async"
                 className="absolute inset-0 h-full w-full object-cover opacity-30"
               />
               <div className="relative">

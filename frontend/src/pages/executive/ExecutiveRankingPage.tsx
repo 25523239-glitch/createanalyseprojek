@@ -199,9 +199,9 @@ export function ExecutiveRankingPage() {
                 </div>
               )}
               <p className="mt-3 flex items-center gap-1.5 text-xs text-[#5A6860]">
-                <Info className="h-3.5 w-3.5 text-[#8B672D]" aria-hidden="true" />
-                Penyelenggara yang belum memiliki transaksi pemesanan tiket tidak termasuk dalam tabel peringkat Q9
-                (INNER JOIN tabel tiket). Nilai pesanan merupakan nilai bruto sebelum verifikasi pembayaran.
+                <Info className="h-3.5 w-3.5 shrink-0 text-[#8B672D]" aria-hidden="true" />
+                Menampilkan penyelenggara yang telah memiliki transaksi pemesanan tiket aktif. Nilai pesanan merupakan
+                nilai bruto sebelum verifikasi pembayaran.
               </p>
             </section>
 
@@ -211,7 +211,7 @@ export function ExecutiveRankingPage() {
                 <div className="flex items-center gap-2 border-b border-[#E1E7DF] pb-3">
                   <TrendingUp className="h-5 w-5 text-[#2D5241]" aria-hidden="true" />
                   <div>
-                    <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Query Q5</p>
+                    <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Minat Pemesanan</p>
                     <h3 className="font-editorial text-2xl font-bold text-[#16261F]">
                       Event Laris (≥ {formatAngka(minTiket)} Tiket)
                     </h3>
@@ -245,7 +245,7 @@ export function ExecutiveRankingPage() {
                 <div className="flex items-center gap-2 border-b border-[#E1E7DF] pb-3">
                   <Award className="h-5 w-5 text-[#8B672D]" aria-hidden="true" />
                   <div>
-                    <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Query Q6</p>
+                    <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Durasi Kunjungan</p>
                     <h3 className="font-editorial text-2xl font-bold text-[#16261F]">
                       Event dengan Lama Tinggal di Atas Rata-rata
                     </h3>
@@ -277,7 +277,7 @@ export function ExecutiveRankingPage() {
             {/* Q4 Ringkasan Pemesanan Per Event */}
             <section className="rounded-[24px] border border-[#E1E7DF] bg-white p-6 shadow-xs">
               <div className="border-b border-[#E1E7DF] pb-4">
-                <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Query Q4</p>
+                <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Rekap Per Event</p>
                 <h3 className="font-editorial text-2xl font-bold text-[#16261F]">
                   Ringkasan Pemesanan Tiket Seluruh Event
                 </h3>
@@ -327,7 +327,7 @@ export function ExecutiveRankingPage() {
                 <div className="flex items-center gap-2">
                   <Users className="h-5 w-5 text-[#2D5241]" aria-hidden="true" />
                   <div>
-                    <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Query Q7 · Target Promosi</p>
+                    <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Jangkauan Pengguna</p>
                     <h3 className="font-editorial text-2xl font-bold text-[#16261F]">
                       Wisatawan Terdaftar yang Belum Pernah Memesan Tiket ({formatAngka(unbookedTourists.length)})
                     </h3>

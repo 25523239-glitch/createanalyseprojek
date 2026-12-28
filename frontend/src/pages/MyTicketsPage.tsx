@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { Button } from '../components/ui/Button';
 import { CardGridSkeleton, EmptyState, ErrorState } from '../components/ui/FeedbackStates';
-import { Breadcrumb, Pagination, SearchBar } from '../components/ui/NavigationWidgets';
+import { Breadcrumb, Pagination, SearchBar, Tabs } from '../components/ui/NavigationWidgets';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { ApiError } from '../lib/apiClient';
 import { ticketService } from '../services/ticketService';
@@ -102,33 +102,19 @@ export function MyTicketsPage() {
 
       {/* Filter Tab & Pencarian */}
       <div className="mb-6 flex flex-col gap-3 rounded-[20px] border border-[#E1E7DF] bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
-        <div role="tablist" aria-label="Filter status tiket" className="flex flex-wrap gap-2">
-          {(
-            [
-              { id: 'semua', label: `Semua (${counts.semua})` },
-              { id: 'mendatang', label: `Mendatang & Berlangsung (${counts.mendatang})` },
-              { id: 'selesai', label: `Event Selesai (${counts.selesai})` },
-            ] as const
-          ).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={tab === item.id}
-              onClick={() => {
-                setTab(item.id);
-                setOffset(0);
-              }}
-              className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 ${
-                tab === item.id
-                  ? 'bg-[#183B2B] text-white'
-                  : 'border border-[#E1E7DF] bg-[#FAF7F2] text-[#16261F] hover:bg-[#EAE0D3]'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
+        <Tabs
+          ariaLabel="Filter status tiket"
+          activeId={tab}
+          onChange={(nextTab) => {
+            setTab(nextTab);
+            setOffset(0);
+          }}
+          items={[
+            { id: 'semua', label: `Semua (${counts.semua})` },
+            { id: 'mendatang', label: `Mendatang & Berlangsung (${counts.mendatang})` },
+            { id: 'selesai', label: `Event Selesai (${counts.selesai})` },
+          ]}
+        />
 
         <SearchBar
           value={search}

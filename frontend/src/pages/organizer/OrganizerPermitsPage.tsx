@@ -9,7 +9,7 @@ import {
   Send,
   XCircle,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { Button } from '../../components/ui/Button';
 import { DataTable, type ColumnDef } from '../../components/ui/DataTable';
@@ -29,6 +29,7 @@ const PAGE_SIZE = 8;
 
 export function OrganizerPermitsPage() {
   const { showToast } = useToast();
+  const [searchParams] = useSearchParams();
 
   const [myEvents, setMyEvents] = useState<EventItem[]>([]);
   const [eventsLoading, setEventsLoading] = useState(true);
@@ -44,7 +45,7 @@ export function OrganizerPermitsPage() {
   const [offset, setOffset] = useState(0);
 
   // Form pengajuan baru / ulang
-  const [selectedEventId, setSelectedEventId] = useState<string>('');
+  const [selectedEventId, setSelectedEventId] = useState<string>(() => searchParams.get('id_event') || '');
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);

@@ -156,7 +156,7 @@ export function OrganizerDashboardPage() {
                 Halo, {user?.nama ?? 'Penyelenggara'}
               </h2>
               <p className="mt-1.5 text-sm text-[#5A6860]">
-                Kelola seluruh event Anda — termasuk event draft, menunggu verifikasi, hingga yang sudah dipublikasikan.
+                Kelola seluruh event Anda, mulai dari draft, menunggu verifikasi, hingga yang sudah dipublikasikan.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
