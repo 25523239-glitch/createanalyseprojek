@@ -12,6 +12,7 @@ import { OrganizerDashboardPage } from './pages/organizer/OrganizerDashboardPage
 import { OrganizerEventDetailPage } from './pages/organizer/OrganizerEventDetailPage';
 import { OrganizerEventFormPage } from './pages/organizer/OrganizerEventFormPage';
 import { OrganizerEventsPage } from './pages/organizer/OrganizerEventsPage';
+import { OrganizerOrdersPage } from './pages/organizer/OrganizerOrdersPage';
 import { OrganizerPermitsPage } from './pages/organizer/OrganizerPermitsPage';
 import { RolePortalShellPage } from './pages/Phase2ShellPages';
 import { ProfilePage } from './pages/ProfilePage';
@@ -113,11 +114,7 @@ export default function App() {
         path="/penyelenggara/pemesan"
         element={
           <ProtectedRoute allowedRoles={['penyelenggara']}>
-            <RolePortalShellPage
-              sectionTitle="Data Pemesan Tiket"
-              sectionDescription="Pantau daftar pemesan tiket pada seluruh event milik Anda."
-              phaseTarget="Phase 4"
-            />
+            <OrganizerOrdersPage />
           </ProtectedRoute>
         }
       />
