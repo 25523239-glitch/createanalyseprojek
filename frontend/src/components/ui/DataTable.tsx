@@ -18,6 +18,7 @@ interface DataTableProps<T> {
   emptyTitle?: string;
   emptyDescription?: string;
   emptyAction?: React.ReactNode;
+  ariaLabel?: string;
 }
 
 export function DataTable<T>({
@@ -30,6 +31,7 @@ export function DataTable<T>({
   emptyTitle = 'Belum ada data',
   emptyDescription = 'Data yang sesuai filter belum tersedia.',
   emptyAction,
+  ariaLabel,
 }: DataTableProps<T>) {
   if (loading) {
     return <TableSkeleton rows={4} cols={columns.length} />;
@@ -47,16 +49,16 @@ export function DataTable<T>({
     align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left';
 
   return (
-    <div className="overflow-hidden rounded-[12px] border border-[#E1E7DF] bg-white">
+    <div className="overflow-hidden rounded-[14px] border border-[#E1E7DF] bg-white shadow-2xs">
       <div className="overflow-x-auto">
-        <table className="min-w-full border-collapse text-sm">
+        <table aria-label={ariaLabel} className="min-w-full border-collapse text-sm">
           <thead>
             <tr className="border-b border-[#E1E7DF] bg-[#F1F5EF]">
               {columns.map((col) => (
                 <th
                   key={col.key}
                   scope="col"
-                  className={`px-4 py-3 text-xs font-bold tracking-wide text-[#1F3A2E] ${alignClass(col.align)}`}
+                  className={`px-4 py-3 whitespace-nowrap text-xs font-bold tracking-wide text-[#1F3A2E] ${alignClass(col.align)}`}
                 >
                   {col.header}
                 </th>

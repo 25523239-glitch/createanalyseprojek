@@ -60,6 +60,7 @@ export function TicketDetailPage() {
     try {
       const res = await ticketService.getById(id);
       setTiket(res.data);
+      document.title = `E-Tiket ${res.data.kode_tiket} | EventJogja`;
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.status === 403) setForbidden(true);
@@ -118,7 +119,7 @@ export function TicketDetailPage() {
       `Waktu Pesan   : ${formatDateTime(tiket.tanggal_pesan)}`,
       '------------------------------------------',
       tiket.total === 0
-        ? 'Keterangan    : Tiket Gratis (kode diterbitkan server).'
+        ? 'Keterangan    : Tiket Gratis Resmi EventJogja.'
         : 'Keterangan    : Pesanan tercatat. Penyelesaian pembayaran mengikuti ketentuan penyelenggara.',
       '==========================================',
     ];
@@ -272,7 +273,7 @@ export function TicketDetailPage() {
                     <div>
                       <StatusBadge tone="gold">Pesanan Tercatat</StatusBadge>
                       <p className="mt-1">
-                        Kode tiket resmi telah diterbitkan oleh server. Verifikasi pembayaran dilakukan di luar sistem ini sesuai arahan penyelenggara.
+                        Kode e-tiket resmi telah tercatat. Verifikasi pembayaran dilakukan langsung bersama penyelenggara sesuai ketentuan acara.
                       </p>
                     </div>
                   </>

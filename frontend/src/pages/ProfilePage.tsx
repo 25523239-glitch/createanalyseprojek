@@ -17,26 +17,42 @@ export function ProfilePage() {
   const [nama, setNama] = useState(user?.nama || '');
   const [kataSandiLama, setKataSandiLama] = useState('');
   const [kataSandiBaru, setKataSandiBaru] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{
+    nama?: string;
+    kataSandiLama?: string;
+    kataSandiBaru?: string;
+  }>({});
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    document.title = 'Profil Pengguna | EventJogja';
+  }, []);
+
+  React.useEffect(() => {
+    if (user?.nama) setNama(user.nama);
+  }, [user?.nama]);
 
   if (!user) return null;
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    if (saving) return;
     setErrorMsg(null);
+
+    const nextErrors: { nama?: string; kataSandiLama?: string; kataSandiBaru?: string } = {};
     if (!nama.trim()) {
-      setErrorMsg('Nama tidak boleh kosong.');
-      return;
+      nextErrors.nama = 'Nama lengkap atau instansi tidak boleh kosong.';
     }
     if (kataSandiBaru && kataSandiBaru.length < 8) {
-      setErrorMsg('Kata sandi baru minimal 8 karakter.');
-      return;
+      nextErrors.kataSandiBaru = 'Kata sandi baru minimal 8 karakter.';
     }
     if (kataSandiBaru && !kataSandiLama) {
-      setErrorMsg('Masukkan kata sandi lama untuk mengganti kata sandi.');
-      return;
+      nextErrors.kataSandiLama = 'Masukkan kata sandi lama untuk mengganti kata sandi.';
     }
+
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
 
     setSaving(true);
     try {
@@ -51,9 +67,14 @@ export function ProfilePage() {
       setUser(res.data);
       setKataSandiLama('');
       setKataSandiBaru('');
+      setFieldErrors({});
       showToast({ title: 'Profil diperbarui', message: 'Perubahan akun Anda telah disimpan.', variant: 'success' });
     } catch (err) {
-      setErrorMsg(err instanceof ApiError ? err.message : 'Gagal memperbarui profil.');
+      if (err instanceof ApiError && err.kode === 'SANDI_LAMA_SALAH') {
+        setFieldErrors({ kataSandiLama: err.message });
+      } else {
+        setErrorMsg(err instanceof ApiError ? err.message : 'Gagal memperbarui profil.');
+      }
     } finally {
       setSaving(false);
     }
@@ -73,15 +94,25 @@ export function ProfilePage() {
           <StatusBadge tone="gold">{getRoleLabel(user.peran)}</StatusBadge>
         </div>
 
-        <form onSubmit={handleSave} className="mt-6 max-w-xl space-y-4">
+        <form onSubmit={handleSave} noValidate className="mt-6 max-w-xl space-y-4">
           {errorMsg && (
             <div role="alert" className="rounded-xl border border-[#F3C6C1] bg-[#FEF2F2] px-4 py-2.5 text-xs font-medium text-[#8C392F]">
               {errorMsg}
             </div>
           )}
 
-          <InputField label="Nama Lengkap / Instansi" required value={nama} onChange={(e) => setNama(e.target.value)} />
-          <InputField label="Email" value={user.email} disabled hint="Email tidak dapat diubah untuk menjaga konsistensi akun." />
+          <InputField
+            label="Nama Lengkap / Instansi"
+            required
+            autoComplete="name"
+            value={nama}
+            error={fieldErrors.nama}
+            onChange={(e) => {
+              setNama(e.target.value);
+              if (fieldErrors.nama) setFieldErrors((p) => ({ ...p, nama: undefined }));
+            }}
+          />
+          <InputField label="Email" value={user.email} disabled hint="Email terdaftar tidak dapat diubah untuk menjaga konsistensi akun." />
 
           <div className="border-t border-[#E1E7DF] pt-4">
             <p className="mb-3 text-sm font-bold text-[#16261F]">Ubah Kata Sandi (Opsional)</p>
@@ -89,15 +120,25 @@ export function ProfilePage() {
               <InputField
                 label="Kata Sandi Lama"
                 type="password"
+                autoComplete="current-password"
                 value={kataSandiLama}
-                onChange={(e) => setKataSandiLama(e.target.value)}
+                error={fieldErrors.kataSandiLama}
+                onChange={(e) => {
+                  setKataSandiLama(e.target.value);
+                  if (fieldErrors.kataSandiLama) setFieldErrors((p) => ({ ...p, kataSandiLama: undefined }));
+                }}
                 placeholder="Isi jika ingin mengganti sandi"
               />
               <InputField
                 label="Kata Sandi Baru"
                 type="password"
+                autoComplete="new-password"
                 value={kataSandiBaru}
-                onChange={(e) => setKataSandiBaru(e.target.value)}
+                error={fieldErrors.kataSandiBaru}
+                onChange={(e) => {
+                  setKataSandiBaru(e.target.value);
+                  if (fieldErrors.kataSandiBaru) setFieldErrors((p) => ({ ...p, kataSandiBaru: undefined }));
+                }}
                 placeholder="Minimal 8 karakter"
               />
             </div>

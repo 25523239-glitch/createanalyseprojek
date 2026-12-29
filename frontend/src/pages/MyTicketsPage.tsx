@@ -53,6 +53,7 @@ export function MyTicketsPage() {
   }, []);
 
   useEffect(() => {
+    document.title = 'Tiket & Riwayat Pemesanan | EventJogja';
     void loadTickets();
   }, [loadTickets]);
 
@@ -175,7 +176,7 @@ export function MyTicketsPage() {
               return (
                 <article
                   key={tiket.id_tiket}
-                  className="flex flex-col overflow-hidden rounded-[22px] border border-[#E1E7DF] bg-white shadow-xs transition-shadow hover:shadow-md"
+                  className="flex flex-col overflow-hidden rounded-[22px] border border-[#E1E7DF] bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
                 >
                   <div className="bg-[#2D5241] px-5 py-4 text-[#F7F8FB]">
                     <div className="flex items-center justify-between gap-2">

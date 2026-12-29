@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   Building2,
   Calendar,
   Mail,
@@ -22,7 +23,7 @@ import { useToast } from '../context/ToastContext';
 import { ApiError } from '../lib/apiClient';
 import { eventService } from '../services/eventService';
 import type { EventItem } from '../types/api';
-import { formatRentangTanggal, formatRupiah, getEventIllustration } from '../utils/format';
+import { formatRentangTanggal, formatRupiah, getEventIllustration, getRoleLabel } from '../utils/format';
 
 function getUnavailableReason(event: EventItem): { title: string; message: string } | null {
   if (event.bisa_dipesan) return null;
@@ -215,7 +216,10 @@ export function EventDetailPage() {
               { label: event.nama_event },
             ]}
           />
-          <Link to="/events" className="mb-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#2D5241] hover:underline">
+          <Link
+            to="/events"
+            className="mb-4 inline-flex min-h-[40px] items-center gap-1.5 text-xs font-bold text-[#2D5241] hover:underline"
+          >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Kembali ke Daftar Event
           </Link>
@@ -377,7 +381,7 @@ export function EventDetailPage() {
                     <StateAlert
                       variant="info"
                       title="Khusus Akun Wisatawan"
-                      message={`Anda sedang masuk sebagai ${user.peran}. Pemesanan tiket hanya dapat dilakukan oleh akun Wisatawan.`}
+                      message={`Anda sedang masuk sebagai ${getRoleLabel(user.peran)}. Pemesanan tiket hanya dapat dilakukan oleh akun Wisatawan.`}
                     />
                     <Button variant="secondary" size="lg" fullWidth disabled>
                       <Ticket className="h-4 w-4" aria-hidden="true" />
@@ -403,8 +407,12 @@ export function EventDetailPage() {
                 <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">JELAJAHI LAINNYA</p>
                 <h2 className="font-display-jogja mt-1 text-3xl text-[#2D5241]">Event Terkait di Yogyakarta</h2>
               </div>
-              <Link to="/events" className="text-sm font-bold text-[#183B2B] hover:underline">
-                Lihat Semua →
+              <Link
+                to="/events"
+                className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-bold text-[#183B2B] hover:underline"
+              >
+                Lihat Semua
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

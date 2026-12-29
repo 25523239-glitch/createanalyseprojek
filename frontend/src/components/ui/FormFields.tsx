@@ -66,7 +66,7 @@ export function InputField({ label, error, hint, required, id, type, className =
         </p>
       )}
       {error && (
-        <p id={errId} role="alert" className="text-xs font-medium text-[#C03D31]">
+        <p id={errId} role="alert" className="text-xs font-medium text-[#9F2D22]">
           {error}
         </p>
       )}
@@ -108,7 +108,7 @@ export function TextareaField({ label, error, hint, required, id, className = ''
         </p>
       )}
       {error && (
-        <p id={errId} role="alert" className="text-xs font-medium text-[#C03D31]">
+        <p id={errId} role="alert" className="text-xs font-medium text-[#9F2D22]">
           {error}
         </p>
       )}
@@ -149,7 +149,7 @@ export function SelectField({ label, error, hint, required, id, className = '', 
         </p>
       )}
       {error && (
-        <p id={errId} role="alert" className="text-xs font-medium text-[#C03D31]">
+        <p id={errId} role="alert" className="text-xs font-medium text-[#9F2D22]">
           {error}
         </p>
       )}

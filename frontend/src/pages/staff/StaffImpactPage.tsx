@@ -367,7 +367,7 @@ export function StaffImpactPage() {
         onSaved={async () => {
           showToast({
             title: editItem ? 'Data dampak diperbarui' : 'Data dampak tersimpan',
-            message: 'Indikator dampak pariwisata telah tersimpan ke database dan dashboard diperbarui.',
+            message: 'Indikator dampak pariwisata telah disimpan dan ringkasan dashboard diperbarui.',
             variant: 'success',
           });
           await loadImpacts();

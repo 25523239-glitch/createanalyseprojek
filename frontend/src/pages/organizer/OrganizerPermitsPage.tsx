@@ -423,9 +423,9 @@ export function OrganizerPermitsPage() {
               <div className="flex items-start gap-2.5 rounded-xl border border-[#EAE0D3] bg-[#FAF7F2]/80 px-4 py-3 text-xs text-[#5A6860]">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#8B672D]" aria-hidden="true" />
                 <span>
-                  Pengajuan izin dicatat pada tabel <code className="font-mono-code">izin_event</code> tanpa unggah
-                  lampiran berkas (fitur upload dokumen perizinan tercatat pada backlog pengembangan lanjutan karena
-                  belum tersedia endpoint upload di backend).
+                  Pengajuan izin dikirimkan secara daring kepada Dinas Pariwisata tanpa unggah lampiran berkas pada
+                  tahap ini. Pastikan seluruh detail jadwal, lokasi, dan deskripsi acara telah lengkap sebelum mengirim
+                  permohonan.
                 </span>
               </div>
 

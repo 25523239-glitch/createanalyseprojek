@@ -225,19 +225,19 @@ export function PublicFooter() {
 
         <div className="space-y-2 text-sm">
           <p className="font-display-jogja text-base font-semibold text-white">Tautan Cepat</p>
-          <ul className="space-y-1.5 text-[#DCE5D6]">
+          <ul className="space-y-1 text-[#DCE5D6]">
             <li>
-              <Link to="/events" className="inline-block py-0.5 hover:text-white hover:underline">
+              <Link to="/events" className="inline-flex min-h-[36px] items-center py-1 hover:text-white hover:underline">
                 Jelajahi Event
               </Link>
             </li>
             <li>
-              <Link to="/tiket-saya" className="inline-block py-0.5 hover:text-white hover:underline">
+              <Link to="/tiket-saya" className="inline-flex min-h-[36px] items-center py-1 hover:text-white hover:underline">
                 Tiket Saya
               </Link>
             </li>
             <li>
-              <Link to="/login?tab=portal" className="inline-block py-0.5 hover:text-white hover:underline">
+              <Link to="/login?tab=portal" className="inline-flex min-h-[36px] items-center py-1 hover:text-white hover:underline">
                 Portal Penyelenggara &amp; Dinas
               </Link>
             </li>

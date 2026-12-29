@@ -201,7 +201,7 @@ export function OrganizerEventFormPage({ mode }: { mode: 'create' | 'edit' }) {
         setInitialSnapshot(JSON.stringify(saved));
         showToast({
           title: 'Perubahan event disimpan',
-          message: `Data "${res.data.nama_event}" telah diperbarui di database.`,
+          message: `Data "${res.data.nama_event}" telah berhasil diperbarui.`,
           variant: 'success',
         });
         navigate(`/penyelenggara/event/${res.data.id_event}`);
@@ -238,8 +238,8 @@ export function OrganizerEventFormPage({ mode }: { mode: 'create' | 'edit' }) {
   const pageTitle = mode === 'create' ? 'Tambah Event Baru' : 'Edit Informasi Event';
   const pageSubtitle =
     mode === 'create'
-      ? 'Lengkapi detail acara pariwisata sesuai ketentuan database. Event baru berstatus draft hingga izin pelaksanaan diajukan dan disetujui.'
-      : 'Perbarui detail event milik Anda sesuai aturan bisnis yang berlaku.';
+      ? 'Lengkapi informasi acara pariwisata Anda. Event baru akan tersimpan sebagai draft hingga izin pelaksanaan diajukan dan disetujui.'
+      : 'Perbarui informasi acara milik Anda sesuai ketentuan penyelenggaraan yang berlaku.';
 
   return (
     <DashboardLayout
@@ -374,12 +374,11 @@ export function OrganizerEventFormPage({ mode }: { mode: 'create' | 'edit' }) {
               <div className="flex items-start gap-2.5 rounded-2xl border border-[#EAE0D3] bg-[#FAF7F2] p-4 text-xs leading-relaxed text-[#5A6860]">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#8B672D]" aria-hidden="true" />
                 <div>
-                  <p className="font-bold text-[#16261F]">Catatan Field Skema Database</p>
+                  <p className="font-bold text-[#16261F]">Informasi Kelengkapan Data Event</p>
                   <p className="mt-0.5">
-                    Field formulir ini mengikuti struktur tabel resmi <code className="font-mono-code">event</code>.
-                    Kuota penjualan tiket diajukan melalui menu <strong>Kerja Sama Tiket</strong> setelah event
-                    disimpan. Fitur upload poster, kategori event, dan jam pelaksanaan belum didukung skema database
-                    saat ini.
+                    Setelah event disimpan, Anda dapat mengajukan izin pelaksanaan pada menu{' '}
+                    <strong>Pengajuan Izin</strong> serta kuota penjualan tiket daring pada menu{' '}
+                    <strong>Kerja Sama Tiket</strong>.
                   </p>
                 </div>
               </div>

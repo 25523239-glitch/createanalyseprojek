@@ -214,7 +214,7 @@ export function ImpactFormModal({
       onClose={() => !submitting && onClose()}
       overline={isEdit ? 'UBAH DATA DAMPAK PARIWISATA' : 'CATAT DATA DAMPAK PARIWISATA'}
       title={isEdit ? `Edit Evaluasi: ${editItem?.nama_event ?? ''}` : 'Input Data Dampak Event'}
-      subtitle="Seluruh indikator disimpan pada tabel data_dampak dan langsung digunakan pada analitik eksekutif."
+      subtitle="Seluruh indikator yang dicatat akan langsung memperbarui ringkasan evaluasi dan analitik eksekutif."
       size="lg"
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">

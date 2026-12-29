@@ -196,7 +196,7 @@ export function EventCalendar({ events, loading = false }: EventCalendarProps) {
                     setSelectedDate(null);
                     setViewMonth(Number(e.target.value));
                   }}
-                  className="rounded-lg border border-[#E1E7DF] bg-white px-2.5 py-1 text-xs font-bold text-[#16261F] focus:border-[#2D5241] focus:outline-none"
+                  className="min-h-[38px] rounded-lg border border-[#E1E7DF] bg-white px-2.5 py-1.5 text-xs font-bold text-[#16261F] focus:border-[#2D5241] focus:outline-none"
                 >
                   {NAMA_BULAN.map((nama, idx) => (
                     <option key={nama} value={idx}>
@@ -211,7 +211,7 @@ export function EventCalendar({ events, loading = false }: EventCalendarProps) {
                     setSelectedDate(null);
                     setViewYear(Number(e.target.value));
                   }}
-                  className="rounded-lg border border-[#E1E7DF] bg-white px-2 py-1 text-xs font-bold text-[#16261F] focus:border-[#2D5241] focus:outline-none"
+                  className="min-h-[38px] rounded-lg border border-[#E1E7DF] bg-white px-2 py-1.5 text-xs font-bold text-[#16261F] focus:border-[#2D5241] focus:outline-none"
                 >
                   {yearOptions.map((yr) => (
                     <option key={yr} value={yr}>
@@ -224,7 +224,7 @@ export function EventCalendar({ events, loading = false }: EventCalendarProps) {
               <button
                 type="button"
                 onClick={handleGoToday}
-                className="min-h-[36px] rounded-full border border-[#E1E7DF] bg-white px-3 py-1.5 text-xs font-semibold text-[#183B2B] transition-colors duration-200 hover:bg-[#183B2B] hover:text-white"
+                className="min-h-[38px] rounded-full border border-[#E1E7DF] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#183B2B] transition-colors duration-200 hover:bg-[#183B2B] hover:text-white"
               >
                 Hari Ini
               </button>

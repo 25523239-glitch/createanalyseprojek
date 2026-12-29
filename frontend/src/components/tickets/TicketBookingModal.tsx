@@ -185,7 +185,7 @@ export function TicketBookingModal({ open, event, onClose, onSuccess }: TicketBo
                   aria-label="Kurangi jumlah tiket"
                   disabled={!isValidJumlah || parsedJumlah <= 1}
                   onClick={() => handleChangeJumlah(String(Math.max(1, (parsedJumlah || 1) - 1)))}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E1E7DF] bg-white text-[#16261F] transition-colors hover:bg-[#183B2B] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E1E7DF] bg-white text-[#16261F] transition-colors hover:bg-[#183B2B] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Minus className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -204,14 +204,14 @@ export function TicketBookingModal({ open, event, onClose, onSuccess }: TicketBo
                   aria-label="Tambah jumlah tiket"
                   disabled={isValidJumlah && parsedJumlah >= maxAllowed}
                   onClick={() => handleChangeJumlah(String(Math.min(maxAllowed, (parsedJumlah || 0) + 1)))}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E1E7DF] bg-white text-[#16261F] transition-colors hover:bg-[#183B2B] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E1E7DF] bg-white text-[#16261F] transition-colors hover:bg-[#183B2B] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             </div>
             {validationError && (
-              <p role="alert" className="mt-2 text-xs font-medium text-[#C03D31]">
+              <p role="alert" className="mt-2 text-xs font-medium text-[#9F2D22]">
                 {validationError}
               </p>
             )}
@@ -292,7 +292,7 @@ export function TicketBookingModal({ open, event, onClose, onSuccess }: TicketBo
               <>
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#23563B]" aria-hidden="true" />
                 <span>
-                  Acara ini tidak dipungut biaya (Gratis). Kode e-tiket unik akan langsung diterbitkan oleh server setelah konfirmasi.
+                  Acara ini tidak dipungut biaya (Gratis). Kode e-tiket unik resmi akan langsung terbit setelah Anda mengonfirmasi pesanan.
                 </span>
               </>
             ) : (

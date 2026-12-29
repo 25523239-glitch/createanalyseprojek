@@ -267,7 +267,7 @@ export function DashboardLayout({
                 onClick={handleLogout}
                 aria-label="Keluar"
                 title={sidebarCollapsed ? 'Keluar' : undefined}
-                className={`flex min-h-[42px] w-full items-center gap-2.5 rounded-xl border border-[#F3C6C1] bg-[#FEF2F2] px-3 py-2.5 text-sm font-semibold text-[#C03D31] transition-colors duration-200 hover:border-[#C03D31] hover:bg-[#C03D31] hover:text-white ${
+                className={`flex min-h-[42px] w-full items-center gap-2.5 rounded-xl border border-[#F3C6C1] bg-[#FEF2F2] px-3 py-2.5 text-sm font-semibold text-[#9F2D22] transition-colors duration-200 hover:border-[#C03D31] hover:bg-[#C03D31] hover:text-white ${
                   sidebarCollapsed ? 'lg:justify-center lg:px-2.5' : ''
                 }`}
               >

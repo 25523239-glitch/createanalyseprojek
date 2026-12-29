@@ -277,8 +277,8 @@ export function OrganizerDashboardPage() {
                     Jumlah Tiket Dipesan per Event
                   </h3>
                   <p className="mt-1 text-xs text-[#5A6860]">
-                    Satuan: lembar tiket dipesan berdasarkan tabel <code className="font-mono-code">tiket</code> (bukan
-                    jumlah pengunjung aktual lapangan).
+                    Satuan: lembar tiket dipesan berdasarkan transaksi pemesanan tercatat (bukan jumlah pengunjung
+                    aktual lapangan).
                   </p>
                 </div>
                 <Link to="/penyelenggara/pemesan">
@@ -358,7 +358,7 @@ export function OrganizerDashboardPage() {
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#8B672D]" aria-hidden="true" />
                 <span>
                   Catatan integritas data: Nilai pemesanan tiket merupakan akumulasi bruto transaksi pemesanan pada
-                  sistem, bukan pendapatan terverifikasi payment gateway.
+                  sistem dan belum termasuk verifikasi pelunasan pembayaran daring.
                 </span>
               </div>
             </section>

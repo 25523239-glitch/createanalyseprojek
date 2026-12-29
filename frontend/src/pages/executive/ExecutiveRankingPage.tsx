@@ -75,7 +75,7 @@ export function ExecutiveRankingPage() {
   return (
     <DashboardLayout
       customTitle="Peringkat Penyelenggara & Sorotan Event"
-      customSubtitle="Pemeringkatan penyelenggara berdasarkan tiket dipesan (Q9), ringkasan performa event (Q4–Q6), dan daftar wisatawan potensial promosi (Q7)."
+      customSubtitle="Pemeringkatan penyelenggara berdasarkan tiket dipesan, ringkasan performa event, serta jangkauan akun wisatawan terdaftar."
       breadcrumbs={[
         { label: 'Beranda', to: '/' },
         { label: 'Dashboard Eksekutif', to: '/kepala-dinas' },
@@ -157,7 +157,7 @@ export function ExecutiveRankingPage() {
               <div className="flex items-center gap-2 border-b border-[#E1E7DF] pb-4">
                 <Award className="h-5 w-5 text-[#8B672D]" aria-hidden="true" />
                 <div>
-                  <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Query Q9 · Peringkat Mitra</p>
+                  <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Peringkat Mitra Penyelenggara</p>
                   <h2 className="font-editorial text-2xl font-bold text-[#16261F]">
                     Peringkat Penyelenggara Berdasarkan Tiket Dipesan
                   </h2>

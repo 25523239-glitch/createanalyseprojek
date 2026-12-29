@@ -32,7 +32,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   heroLight: `bg-white text-[#183B2B] border border-white hover:bg-[#183B2B] hover:text-white hover:border-[#183B2B] active:bg-[#122C20] active:text-white ${DARK_SURFACE_FOCUS}`,
   bannerGold: `bg-[#FAF7F2] text-[#183B2B] border border-[#C49A5A] hover:bg-[#183B2B] hover:text-white hover:border-[#C49A5A] active:bg-[#122C20] active:text-white ${DARK_SURFACE_FOCUS}`,
   ghost: `bg-transparent text-[#16261F] border border-transparent hover:bg-[#E1E7DF]/70 hover:text-[#16261F] active:bg-[#DCE5D6] ${LIGHT_SURFACE_FOCUS}`,
-  danger: `bg-[#FEF2F2] text-[#C03D31] border border-[#F5C6C2] hover:bg-[#C03D31] hover:text-white hover:border-[#C03D31] active:bg-[#9F2D22] active:text-white focus-visible:ring-[#C03D31] focus-visible:ring-offset-white`,
+  danger: `bg-[#FEF2F2] text-[#9F2D22] border border-[#F5C6C2] hover:bg-[#C03D31] hover:text-white hover:border-[#C03D31] active:bg-[#9F2D22] active:text-white focus-visible:ring-[#C03D31] focus-visible:ring-offset-white`,
   orange: `bg-[#B84D11] text-white border border-transparent hover:bg-[#9A3F0C] hover:text-white active:bg-[#7F3308] ${DARK_SURFACE_FOCUS}`,
 };
 
@@ -57,7 +57,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center font-semibold transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
+      className={`inline-flex items-center justify-center font-semibold transition-all duration-200 cursor-pointer active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
       {...rest}
     >
       {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}

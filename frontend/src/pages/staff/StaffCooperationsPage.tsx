@@ -227,7 +227,7 @@ export function StaffCooperationsPage({ readOnly = false }: { readOnly?: boolean
           <span>
             {readOnly
               ? 'Mode Pantauan Eksekutif (Read-Only): persetujuan atau penolakan pengajuan kerja sama tiket hanya dilakukan oleh Staf Dinas Pariwisata. '
-              : 'Sesuai skema tabel kerja_sama_tiket dan endpoint PATCH /api/kerja-sama/:id/proses, keputusan verifikasi mencatat status disetujui/ditolak tanpa kolom catatan penolakan terpisah. '}
+              : 'Keputusan verifikasi kerja sama tiket mencatat status persetujuan atau penolakan atas kuota penjualan tiket yang diajukan penyelenggara. '}
             Alokasi tiket pada pengajuan yang disetujui digunakan sebagai batas pemesanan platform setelah izin event juga disetujui.
           </span>
         </div>

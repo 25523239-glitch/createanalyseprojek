@@ -343,8 +343,8 @@ export function OrganizerOrdersPage() {
         <div className="flex items-start gap-2.5 rounded-2xl border border-[#EAE0D3] bg-[#FAF7F2] px-4 py-3 text-xs text-[#5A6860]">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#8B672D]" aria-hidden="true" />
           <span>
-            Data yang ditampilkan berasal dari transaksi pemesanan pada event milik Anda. Skema database saat ini belum
-            menyimpan status verifikasi pembayaran/payment gateway maupun status check-in.
+            Data yang ditampilkan berasal dari transaksi pemesanan pada event milik Anda. Sistem saat ini belum
+            menyimpan status verifikasi pembayaran maupun pencatatan kehadiran di lokasi acara.
           </span>
         </div>
 

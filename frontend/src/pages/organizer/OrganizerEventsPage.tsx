@@ -395,7 +395,7 @@ export function OrganizerEventsPage() {
         title="Hapus Event?"
         description={
           deleteTarget
-            ? `Anda akan menghapus event "${deleteTarget.nama_event}" (${deleteTarget.lokasi}). Tindakan ini bersifat permanen. Event yang sudah memiliki pengajuan izin, kerja sama tiket, pesanan tiket, atau data dampak tidak dapat dihapus sesuai aturan database.`
+            ? `Anda akan menghapus event "${deleteTarget.nama_event}" (${deleteTarget.lokasi}). Tindakan ini bersifat permanen. Event yang sudah memiliki pengajuan izin, kerja sama tiket, pesanan tiket, atau evaluasi dampak tidak dapat dihapus.`
             : ''
         }
         confirmLabel="Ya, Hapus Event"
@@ -408,7 +408,7 @@ export function OrganizerEventsPage() {
       <Modal
         open={Boolean(deleteBlockedReason)}
         onClose={() => setDeleteBlockedReason(null)}
-        overline="ATURAN INTEGRITAS DATA (HTTP 409)"
+        overline="PERLINDUNGAN INTEGRITAS DATA"
         title="Event Tidak Dapat Dihapus"
         size="sm"
       >
