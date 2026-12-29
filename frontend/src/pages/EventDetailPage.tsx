@@ -79,15 +79,22 @@ export function EventDetailPage() {
     setErrorMsg(null);
     setIsNetworkErr(false);
     try {
-      const res = await eventService.getById(id);
-      setEvent(res.data);
-      document.title = `${res.data.nama_event} | EventJogja`;
+      const [detailOutcome, listOutcome] = await Promise.allSettled([
+        eventService.getById(id),
+        eventService.list({ limit: 4, sort: 'tanggal_asc' }),
+      ]);
 
-      // Ambil event terkait (maks 3 event publik lain)
-      try {
-        const listRes = await eventService.list({ limit: 4, sort: 'tanggal_asc' });
-        setRelatedEvents(listRes.data.filter((item) => item.id_event !== res.data.id_event).slice(0, 3));
-      } catch {
+      if (detailOutcome.status === 'rejected') {
+        throw detailOutcome.reason;
+      }
+
+      const detailData = detailOutcome.value.data;
+      setEvent(detailData);
+      document.title = `${detailData.nama_event} | EventJogja`;
+
+      if (listOutcome.status === 'fulfilled') {
+        setRelatedEvents(listOutcome.value.data.filter((item) => item.id_event !== detailData.id_event).slice(0, 3));
+      } else {
         setRelatedEvents([]);
       }
     } catch (err) {

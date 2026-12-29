@@ -29,6 +29,17 @@ export class ApiError extends Error {
 type UnauthorizedListener = () => void;
 const unauthorizedListeners = new Set<UnauthorizedListener>();
 const inFlightGetRequests = new Map<string, Promise<unknown>>();
+const getResponseCache = new Map<string, { expiresAt: number; data: unknown }>();
+let cacheTtlMs = import.meta.env.MODE === 'test' ? 0 : 8_000;
+
+export function clearApiCache(): void {
+  getResponseCache.clear();
+}
+
+export function setApiCacheTtl(ttlMs: number): void {
+  cacheTtlMs = Math.max(0, ttlMs);
+  if (cacheTtlMs === 0) getResponseCache.clear();
+}
 
 export function onUnauthorized(listener: UnauthorizedListener): () => void {
   unauthorizedListeners.add(listener);
@@ -44,6 +55,7 @@ export function getStoredToken(): string | null {
 }
 
 export function setStoredToken(token: string | null): void {
+  clearApiCache();
   try {
     if (token) localStorage.setItem(TOKEN_STORAGE_KEY, token);
     else localStorage.removeItem(TOKEN_STORAGE_KEY);
@@ -56,10 +68,11 @@ interface RequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
   query?: Record<string, string | number | boolean | undefined | null>;
   skipAuth?: boolean;
+  skipCache?: boolean;
 }
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { body, query, skipAuth = false, headers: customHeaders, ...rest } = options;
+  const { body, query, skipAuth = false, skipCache = false, headers: customHeaders, ...rest } = options;
 
   let url = `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
   if (query) {
@@ -88,6 +101,16 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const dedupeKey =
     method === 'GET' && !rest.signal ? `${headers.get('Authorization') || 'anon'}::${url}` : null;
 
+  if (dedupeKey && !skipCache && cacheTtlMs > 0) {
+    const cached = getResponseCache.get(dedupeKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data as T;
+    }
+    if (cached) {
+      getResponseCache.delete(dedupeKey);
+    }
+  }
+
   if (dedupeKey) {
     const existing = inFlightGetRequests.get(dedupeKey);
     if (existing) {
@@ -114,6 +137,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     }
 
     if (response.status === 204) {
+      if (method !== 'GET') clearApiCache();
       return undefined as T;
     }
 
@@ -136,6 +160,12 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       }
 
       throw new ApiError(response.status, pesan, kode, detail, false);
+    }
+
+    if (method !== 'GET') {
+      clearApiCache();
+    } else if (dedupeKey && !skipCache && cacheTtlMs > 0) {
+      getResponseCache.set(dedupeKey, { expiresAt: Date.now() + cacheTtlMs, data: payload });
     }
 
     return payload as T;

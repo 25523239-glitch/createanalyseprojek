@@ -15,6 +15,7 @@ export function ProfilePage() {
   const { showToast } = useToast();
 
   const [nama, setNama] = useState(user?.nama || '');
+  const [syncedUserNama, setSyncedUserNama] = useState(user?.nama || '');
   const [kataSandiLama, setKataSandiLama] = useState('');
   const [kataSandiBaru, setKataSandiBaru] = useState('');
   const [fieldErrors, setFieldErrors] = useState<{
@@ -25,13 +26,14 @@ export function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  if (user?.nama && user.nama !== syncedUserNama) {
+    setSyncedUserNama(user.nama);
+    setNama(user.nama);
+  }
+
   React.useEffect(() => {
     document.title = 'Profil Pengguna | EventJogja';
   }, []);
-
-  React.useEffect(() => {
-    if (user?.nama) setNama(user.nama);
-  }, [user?.nama]);
 
   if (!user) return null;
 

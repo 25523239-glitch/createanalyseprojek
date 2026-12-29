@@ -13,10 +13,14 @@ import { ApprovalBadge } from '../components/ui/StatusBadge';
 import { PublicLayout } from '../components/layout/PublicLayout';
 import { AuthProvider } from '../context/AuthContext';
 import { ToastProvider } from '../context/ToastContext';
+import { apiRequest, clearApiCache, setApiCacheTtl } from '../lib/apiClient';
+import { ProfilePage } from '../pages/ProfilePage';
 
 describe('Phase 6 UI/UX Refinement, Accessibility (WCAG 2.2 AA), & Error Recovery', () => {
   afterEach(() => {
     cleanup();
+    setApiCacheTtl(0);
+    clearApiCache();
     vi.restoreAllMocks();
   });
 
@@ -162,5 +166,67 @@ describe('Phase 6 UI/UX Refinement, Accessibility (WCAG 2.2 AA), & Error Recover
     render(<ServerErrorView onRetry={onRetry} />);
     fireEvent.click(screen.getByRole('button', { name: /Coba Lagi/i }));
     expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('apiClient menyimpan cache GET jangka pendek dan otomatis mengosongkan cache setelah mutasi POST/PATCH', async () => {
+    setApiCacheTtl(5_000);
+    let callCount = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async (_input: RequestInfo | URL, init?: RequestInit) => {
+        callCount += 1;
+        const method = (init?.method || 'GET').toUpperCase();
+        return new Response(JSON.stringify({ data: { hit: callCount, method } }), { status: 200 });
+      }),
+    );
+
+    const first = await apiRequest<{ data: { hit: number } }>('/events', { query: { limit: 6 } });
+    const second = await apiRequest<{ data: { hit: number } }>('/events', { query: { limit: 6 } });
+    expect(first.data.hit).toBe(1);
+    expect(second.data.hit).toBe(1);
+    expect(callCount).toBe(1);
+
+    // Mutasi non-GET wajib menginvalidasi cache sehingga pembacaan berikutnya mengambil data segar
+    await apiRequest('/events', { method: 'POST', body: { nama_event: 'Uji Cache' } });
+    const afterMutation = await apiRequest<{ data: { hit: number } }>('/events', { query: { limit: 6 } });
+    expect(callCount).toBe(3);
+    expect(afterMutation.data.hit).toBe(3);
+  });
+
+  it('ProfilePage menampilkan pesan validasi spesifik di dekat field terkait tanpa kehilangan input', async () => {
+    localStorage.setItem('ej_auth_token', 'jwt-profil-uji');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(
+        async () =>
+          new Response(
+            JSON.stringify({
+              data: { id_pengguna: 7, nama: 'Andi Wisatawan', email: 'andi@mail.id', peran: 'wisatawan' },
+            }),
+            { status: 200 },
+          ),
+      ),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/profil']}>
+        <ToastProvider>
+          <AuthProvider>
+            <ProfilePage />
+          </AuthProvider>
+        </ToastProvider>
+      </MemoryRouter>,
+    );
+
+    const namaInput = (await screen.findByLabelText(/Nama Lengkap \/ Instansi/i)) as HTMLInputElement;
+    expect(namaInput.value).toBe('Andi Wisatawan');
+
+    fireEvent.change(screen.getByLabelText(/Kata Sandi Baru/i), { target: { value: 'pendek' } });
+    fireEvent.click(screen.getByRole('button', { name: /Simpan Perubahan/i }));
+
+    expect(await screen.findByText(/Kata sandi baru minimal 8 karakter/i)).toBeInTheDocument();
+    expect(screen.getByText(/Masukkan kata sandi lama untuk mengganti kata sandi/i)).toBeInTheDocument();
+    expect(namaInput.value).toBe('Andi Wisatawan');
+    localStorage.removeItem('ej_auth_token');
   });
 });

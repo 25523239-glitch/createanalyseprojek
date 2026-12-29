@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CalendarDays, LayoutGrid, SlidersHorizontal } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { EventCalendar } from '../components/events/EventCalendar';
@@ -52,6 +52,7 @@ export function EventsExplorePage() {
   const [calendarEvents, setCalendarEvents] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [calendarLoading, setCalendarLoading] = useState(true);
+  const calendarLoadedRef = useRef(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isNetworkErr, setIsNetworkErr] = useState(false);
 
@@ -123,6 +124,7 @@ export function EventsExplorePage() {
     try {
       const res = await eventService.list({ limit: 100, sort: 'tanggal_asc' });
       setCalendarEvents(res.data);
+      calendarLoadedRef.current = true;
     } catch {
       // Error utama sudah ditangani pada daftar event
     } finally {
@@ -135,8 +137,17 @@ export function EventsExplorePage() {
   }, [fetchEvents]);
 
   useEffect(() => {
-    void fetchCalendarEvents();
-  }, [fetchCalendarEvents]);
+    if ((viewMode === 'semua' || viewMode === 'kalender') && !calendarLoadedRef.current) {
+      void fetchCalendarEvents();
+    }
+  }, [viewMode, fetchCalendarEvents]);
+
+  const handleBookClick = useCallback(
+    (selected: EventItem) => {
+      navigate(`/events/${selected.id_event}?pesan=1`);
+    },
+    [navigate],
+  );
 
   function resetFilters() {
     setQ('');
@@ -349,11 +360,7 @@ export function EventsExplorePage() {
               <>
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                   {events.map((ev) => (
-                    <EventCard
-                      key={ev.id_event}
-                      event={ev}
-                      onBookClick={(selected) => navigate(`/events/${selected.id_event}?pesan=1`)}
-                    />
+                    <EventCard key={ev.id_event} event={ev} onBookClick={handleBookClick} />
                   ))}
                 </div>
 

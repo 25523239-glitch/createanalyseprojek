@@ -9,11 +9,18 @@ interface StatCardProps {
   badge?: React.ReactNode;
 }
 
-export function StatCard({ label, value, unit, subtitle, variant = 'default', badge }: StatCardProps) {
+export const StatCard = React.memo(function StatCard({
+  label,
+  value,
+  unit,
+  subtitle,
+  variant = 'default',
+  badge,
+}: StatCardProps) {
   const isHighlight = variant === 'highlight';
   return (
     <div
-      className={`min-w-0 rounded-[28px] border p-5 sm:p-7 shadow-[0_6px_24px_rgba(22,38,31,0.05)] ${
+      className={`min-w-0 rounded-[28px] border p-5 shadow-[0_6px_24px_rgba(22,38,31,0.05)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(22,38,31,0.08)] sm:p-7 ${
         isHighlight
           ? 'border-[#2D5241] bg-[#2D5241] text-[#F7F8FB]'
           : 'border-[#E1E7DF] bg-white text-[#16261F]'
@@ -44,4 +51,4 @@ export function StatCard({ label, value, unit, subtitle, variant = 'default', ba
       )}
     </div>
   );
-}
+});

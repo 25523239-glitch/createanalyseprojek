@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Calendar, MapPin, Ticket } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { EventItem } from '../../types/api';
@@ -19,7 +20,7 @@ function getAvailabilityLabel(event: EventItem): string {
   return `Tersisa ${event.sisa_tiket} dari ${event.kuota_tiket} tiket`;
 }
 
-export function EventCard({ event, onBookClick, compact = false }: EventCardProps) {
+export const EventCard = memo(function EventCard({ event, onBookClick, compact = false }: EventCardProps) {
   const pill = getPillTanggal(event.tanggal_mulai);
   const imgSrc = getEventIllustration(event.nama_event, event.lokasi, event.id_event);
 
@@ -95,4 +96,4 @@ export function EventCard({ event, onBookClick, compact = false }: EventCardProp
       </div>
     </article>
   );
-}
+});
