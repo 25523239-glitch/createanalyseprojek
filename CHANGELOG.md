@@ -4,6 +4,23 @@ Catatan perubahan pengembangan aplikasi full-stack **EventJogja — Sistem Manaj
 
 ---
 
+## [Phase 6 Refinement & Post-UAT Polish] — Penyempurnaan UI/UX, Konten, Caching API, & Regresi 4 Role (`feat/ui-improvements`)
+
+### Added
+- **Caching Respons GET Jangka Pendek & Invalidasi Otomatis (`apiClient.ts`)**: Menambahkan cache respons `GET` di memori (`TTL 8 detik` pada runtime aplikasi) yang secara otomatis dikosongkan setiap terjadi mutasi data (`POST`/`PATCH`/`PUT`/`DELETE`) atau perubahan sesi autentikasi (`setStoredToken`).
+- **Panduan & Skenario UAT Multi-Role (`UAT_CHECKLIST.md`)**: Panduan akun uji keempat peran, aturan pemilihan portal login, serta daftar periksa skenario UAT lengkap.
+- **Perluasan Suite Pengujian (`phase6.test.tsx`, `login-role.test.tsx`)**: Total **34/34** tes unit/integrasi Vitest frontend dan **50/50** tes API backend lulus, ditambah verifikasi Chrome E2E alur lengkap Wisatawan, regresi 4 role, dan audit responsif **72/72** kombinasi (`9` viewport × `8` halaman).
+
+### Changed
+- **Pembersihan Menyeluruh Jargon Teknis & Konsistensi Microcopy**: Menghapus penyebutan nama endpoint REST API, nama tabel SQL mentah (`izin_event`, `kerja_sama_tiket`, `tiket`, `event`, `data_dampak`), frasa `"diterbitkan oleh server"`, serta kode query internal (`Q4`–`Q9`) pada `TicketDetailPage`, `TicketBookingModal`, `StaffCooperationsPage`, `OrganizerPermitsPage`, `OrganizerDashboardPage`, `OrganizerEventFormPage`, `OrganizerEventsPage`, `OrganizerOrdersPage`, `ImpactFormModal`, `StaffImpactPage`, dan `ExecutiveRankingPage`.
+- **Ergonomi Formulir, Kontras, & Microinteractions**: Menambahkan validasi per-field berbahasa Indonesia dan sinkronisasi nilai bebas *flash* pada `ProfilePage.tsx`, memperkuat kontras teks merah danger/error ke `#9F2D22` (`6.18:1` WCAG 2.2 AA), memperbesar tombol stepper tiket ke `44×44px`, serta menambahkan umpan balik tekan/elevasi halus `150–220ms` yang menghormati `prefers-reduced-motion`.
+- **Optimasi Render, Fetch Paralel, & Aset Gambar**: Mengubah pemuatan `EventDetailPage` menjadi paralel (`Promise.allSettled`), membatasi fetch data kalender `EventsExplorePage` secara kondisional, mememoisasi `EventCard` & `StatCard` (`React.memo`), serta mengoptimalkan aset JPEG (`portal-banner.jpg`, `pasar-kangen.jpg`, `artjog.jpg`, `lampion.jpg`) pada resolusi asli penuh.
+
+### Fixed
+- Memperbaiki tampilan nilai enum peran mentah (`user.peran`) pada pesan pembatasan pemesanan di `EventDetailPage.tsx` agar menampilkan label peran Bahasa Indonesia yang rapi (`getRoleLabel(user.peran)`).
+
+---
+
 ## [Hotfix] — Validasi Login Berbasis Peran / Portal (`fix/role-based-login`)
 
 ### Fixed

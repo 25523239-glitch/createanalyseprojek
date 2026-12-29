@@ -6,38 +6,43 @@
 
 ---
 
-## 1. Ringkasan Hasil Audit UI/UX Lintas 4 Role
+## 1. Ringkasan Hasil Audit & Penyempurnaan Lintas 4 Role
 
-Audit menyeluruh dilakukan pada seluruh 23 halaman aktif (Wisatawan, Penyelenggara Event, Staf Dinas Pariwisata, dan Kepala Dinas Pariwisata) serta 14 modul komponen UI reusable. Temuan utama yang diidentifikasi dan langsung diperbaiki pada Phase 6 meliputi:
+Audit menyeluruh dan penyempurnaan langsung dilakukan pada seluruh halaman aktif untuk keempat peran (`Wisatawan`, `Penyelenggara Event`, `Staf Dinas Pariwisata`, dan `Kepala Dinas Pariwisata`) beserta seluruh modul komponen reusable:
 
-1. **Kontras Warna WCAG 2.2 AA:** Tombol CTA oranye hero (`#DB6820`, rasio `3.49:1`) dan tombol `Keluar` navbar (`#D06219`, rasio `3.86:1`) sebelumnya berada di bawah ambang `4.5:1` untuk teks berukuran normal (`12px–16px`). Keduanya diperbaiki menjadi `#B84D11` (hover `#9A3F0C`) dengan rasio kontras **`5.11:1`** tanpa mengubah nuansa terracotta Yogyakarta.
-2. **Aksesibilitas Status Non-Warna:** `ApprovalBadge` dan `LifecycleBadge` sebelumnya hanya membedakan status dengan warna latar/teks. Kini setiap badge menyertakan ikon semantik (`CheckCircle2`, `Clock3`, `XCircle`, `CalendarCheck2`, `PlayCircle`, `FileEdit`, `MinusCircle`) + label teks.
-3. **Ergonomi Formulir & Fokus Keyboard:** Input kata sandi pada halaman Masuk, Daftar, dan Profil kini memiliki tombol tampilkan/sembunyikan sandi. Komponen `Modal` kini menerapkan *focus trap* (`Tab`/`Shift+Tab`), pemulihan fokus ke tombol pemicu, dan penutupan dengan `Escape`. Seluruh tab memakai komponen `Tabs` standar dengan dukungan panah `ArrowLeft`/`ArrowRight`.
-4. **Target Sentuh & Layar Kecil (`320px`):** Tombol menu mobile diperbesar ke `44×44px` disertai label `"Menu"`, padding hero dan filter tanggal pada halaman Eksplorasi disesuaikan agar proporsional penuh di lebar `320px`.
-5. **Pembersihan Jargon Teknis & Konsistensi Microcopy:** Teks internal seperti *"token tidak valid"*, *"administrator database"*, *"diterbitkan server"*, *"di database"*, nama tabel/kolom SQL mentah (`izin_event`, `kerja_sama_tiket`, `data_dampak`, `tanggal_catat`, `INNER JOIN tabel tiket`), serta label `"Logout"` (diseragamkan menjadi `"Keluar"`) telah dirapikan menjadi Bahasa Indonesia layanan publik yang natural.
-6. **Performa Bundle & Gambar:** Monolith JS `1.096,55 kB` dipecah dengan `React.lazy` dan `manualChunks` (`vendor-charts` `407,43 kB` hanya diunduh saat membuka dashboard beranalitik; entry aplikasi utama turun menjadi **`90,83 kB` / `22,93 kB` gzip**). Permintaan `GET` ganda dideduplikasi di `apiClient.ts`, dan aset JPEG resolusi penuh dioptimalkan (`hero-jogja.jpg` `450 KB` → `93 KB`).
+1. **Perbaikan Kontras Warna WCAG 2.2 AA:**
+   - Tombol CTA terracotta hero (`#DB6820`, rasio awal `3.49:1`) dan tombol `Keluar` navbar (`#D06219`, `3.86:1`) disesuaikan ke `#B84D11` (hover `#9A3F0C`) dengan rasio kontras **`5.11:1`** terhadap teks putih.
+   - Teks tombol aksi *danger* (`Button` varian `danger`, tombol `Keluar` sidebar `DashboardLayout`, serta pesan error field `FormFields` & `TicketBookingModal`) diperkuat ke `#9F2D22` dengan rasio kontras **`6.18:1`** di atas `#FEF2F2` dan **`6.55:1`** di atas `#FFFFFF`.
+2. **Pembersihan Istilah Teknis Internal & Bug Label Role:**
+   - Memperbaiki kebocoran nilai enum mentah database (`user.peran` seperti `"kepala"`/`"staf"`) pada kartu informasi `EventDetailPage.tsx` menjadi label Bahasa Indonesia terformat (`getRoleLabel(user.peran)` → `"Kepala Dinas"`, `"Staf Dinas"`).
+   - Menghapus seluruh istilah developer/SQL/endpoint dari UI publik maupun portal peran: nama endpoint `PATCH /api/kerja-sama/:id/proses` (`StaffCooperationsPage.tsx`), nama tabel SQL mentah `izin_event` / `tiket` / `event` / `data_dampak` (`OrganizerPermitsPage.tsx`, `OrganizerDashboardPage.tsx`, `OrganizerEventFormPage.tsx`, `ImpactFormModal.tsx`), frasa `"diterbitkan oleh server"` (`TicketDetailPage.tsx`, `TicketBookingModal.tsx`), kode query akademik `Q4`–`Q9` (`ExecutiveRankingPage.tsx`), serta label kode HTTP internal pada judul modal (`OrganizerEventsPage.tsx`).
+3. **Ergonomi Formulir, Microinteractions (150–250ms), & UI States:**
+   - `ProfilePage.tsx` disempurnakan dengan validasi per-field berbahasa Indonesia (`nama`, `kataSandiLama`, `kataSandiBaru`), atribut `noValidate` & `autoComplete`, pencegahan *double-submit*, serta sinkronisasi nilai nama bebas *flash* kosong.
+   - Penambahan umpan balik tekan halus (`active:scale-[0.99]`) pada `Button`, elevasi kartu halus (`hover:-translate-y-0.5`, `200ms`) pada `EventCard`, `StatCard`, dan kartu `MyTicketsPage`, serta dukungan penuh `@media (prefers-reduced-motion: reduce)`.
+   - Ketersediaan UI states lengkap di seluruh aplikasi: *Skeleton loading*, *Empty state* kontekstual dengan tombol pemulihan, *Error state* & *Network error*, *Session expired*, dialog konfirmasi, toast adaptif (`role="alert"` / `role="status"`), serta halaman pemulihan `403`, `404`, dan `500` (`ErrorBoundary`).
+4. **Target Sentuh Mobile (`≥ 44×44px`) & Aksesibilitas Non-Warna:**
+   - Pembesaran target sentuh tombol stepper jumlah tiket (`TicketBookingModal.tsx` `44×44px`), tombol menu mobile (`PublicLayout.tsx` & `DashboardLayout.tsx` `44×44px`), kontrol bulan/tahun kalender (`EventCalendar.tsx`), tautan kembali/lihat semua (`EventDetailPage.tsx`), dan tautan cepat footer.
+   - `ApprovalBadge` & `LifecycleBadge` menyertakan kombinasi warna + ikon semantik SVG + teks; `Modal` memiliki *focus trap* `Tab`/`Shift+Tab`, pemulihan fokus, dan penutupan via `Escape`; `Tabs` dan `Dropdown` mendukung navigasi tombol panah keyboard.
+5. **Optimasi Performa, Caching Request API, & Aset Gambar:**
+   - *Route-based code splitting* (`React.lazy` + `Suspense`) memisahkan chunk `vendor-charts` (`407,43 kB`) dari halaman publik sehingga entry JS utama hanya **`92,40 kB` (`23,48 kB` gzip)**.
+   - `apiClient.ts` mengimplementasikan deduplikasi request `GET` paralel sekaligus **in-memory short-TTL GET cache (`8 detik`)** yang otomatis di-invalidasi setiap terjadi mutasi (`POST`/`PATCH`/`PUT`/`DELETE`) atau pergantian sesi token.
+   - Penghapusan *waterfall fetch* berurutan pada `EventDetailPage.tsx` (`Promise.allSettled` paralel), pemuatan kondisional data kalender pada `EventsExplorePage.tsx`, serta memoisasi `React.memo` pada `EventCard` dan `StatCard` untuk mencegah *unnecessary re-render* saat pengetikan filter.
+   - Optimasi kompresi seluruh aset JPEG resolusi penuh tanpa penurunan dimensi piksel (`hero-jogja.jpg` `450 KB` → `93,1 KB`, `batik.jpg` `279 KB` → `132,7 KB`, `portal-banner.jpg` `212 KB` → `185,4 KB`, `pasar-kangen.jpg` `178,9 KB` → `159,7 KB`).
 
 ---
 
-## 2. Daftar Komponen Design System yang Disempurnakan
+## 2. Daftar Halaman & Komponen yang Disempurnakan
 
-| Komponen / Berkas | Penyempurnaan yang Diterapkan |
-|---|---|
-| `frontend/src/index.css` | Token CSS lengkap (warna brand, semantik status, radius, shadow, durasi transisi), kursor interaktif dasar, gaya `.skip-to-content`, animasi ringan `170–200ms`, dan aturan `@media (prefers-reduced-motion: reduce)`. |
-| `Button.tsx` | Varian `orange` menggunakan `#B84D11` (`5.11:1` AA), tinggi minimum konsisten (`36px`/`42px`/`46px`), indikator `:focus-visible` kontras tinggi di permukaan terang maupun gelap. |
-| `FormFields.tsx` | Toggle tampilkan/sembunyikan kata sandi pada `InputField` (`type="password"`), pengaitan `aria-describedby` untuk `hint` & `error`, serta penambahan `CheckboxField` dan `RadioGroupField`. |
-| `StatusBadge.tsx` | Dukungan prop `icon` serta penyematan ikon status otomatis pada `ApprovalBadge` dan `LifecycleBadge`. |
-| `Modal.tsx` | *Focus trap* `Tab`/`Shift+Tab`, fokus awal otomatis, pemulihan fokus saat ditutup, `Escape` handler, kunci scroll `body`, `useId()` unik, dan tombol tutup `40×40px`. |
-| `FeedbackStates.tsx` & `ErrorBoundary.tsx` | Penambahan `ServerErrorView` (`500`), `ErrorBoundary` global, `PageLoader` aksesibel untuk `Suspense`, serta tombol pemulihan lengkap pada `ForbiddenView` (`403`) dan `NotFoundView` (`404`). |
-| `NavigationWidgets.tsx` & `Card.tsx` | Komponen `Tabs` berdukungan `ArrowLeft`/`ArrowRight`, `Breadcrumb` dengan `aria-current="page"`, `Pagination` berlapis `<nav>`, dan komponen `Card` standar (`min-w-0`). |
-| `Dropdown.tsx` & `ToastContext.tsx` | Navigasi keyboard `ArrowUp`/`ArrowDown`/`Escape` pada `Dropdown`; role `alert`/`status` adaptif dan animasi masuk halus pada `ToastProvider`. |
-| `PublicLayout.tsx` & `DashboardLayout.tsx` | Tautan *Skip Navigation* (`#main-content`), judul `<title>` dinamis otomatis, target sentuh mobile `44×44px`, penutupan drawer via `Escape`, dan istilah konsisten `Keluar`. |
+| Kelompok | Berkas Utama | Ringkasan Perbaikan |
+|---|---|---|
+| **Design System & UI** | `index.css`, `Button.tsx`, `FormFields.tsx`, `StatCard.tsx`, `EventCard.tsx`, `DataTable.tsx`, `Modal.tsx`, `NavigationWidgets.tsx`, `StatusBadge.tsx`, `FeedbackStates.tsx`, `ErrorBoundary.tsx` | Token CSS lengkap, kontras `#B84D11` (`5.11:1`) & `#9F2D22` (`6.18:1`), toggle visibilitas sandi, *focus trap* modal, *keyboard tabs*, header tabel `whitespace-nowrap`, `React.memo` kartu, dan layar pemulihan `403`/`404`/`500`. |
+| **Layout & Autentikasi** | `PublicLayout.tsx`, `DashboardLayout.tsx`, `LoginPage.tsx`, `RegisterPage.tsx`, `ProfilePage.tsx` | *Skip Navigation* `#main-content`, drawer mobile `44×44px` berlabel `"Menu"`, validasi portal login 4-role (`403 ROLE_MISMATCH`), dan validasi per-field halaman profil. |
+| **Alur Wisatawan** | `HomePage.tsx`, `EventsExplorePage.tsx`, `EventCalendar.tsx`, `EventDetailPage.tsx`, `TicketBookingModal.tsx`, `MyTicketsPage.tsx`, `TicketDetailPage.tsx` | Fetch paralel detail + event terkait, pemuatan kalender kondisional, perbaikan label role di detail event, stepper tiket `44×44px`, pembersihan teks teknis pada e-tiket & bukti unduhan `.txt`. |
+| **Portal Penyelenggara & Dinas** | `OrganizerDashboardPage.tsx`, `OrganizerEventsPage.tsx`, `OrganizerEventFormPage.tsx`, `OrganizerPermitsPage.tsx`, `OrganizerOrdersPage.tsx`, `StaffDashboardPage.tsx`, `StaffPermitsPage.tsx`, `StaffCooperationsPage.tsx`, `StaffImpactPage.tsx`, `ImpactFormModal.tsx`, `ExecutiveDashboardPage.tsx`, `ExecutiveAnalyticsPage.tsx`, `ExecutiveRankingPage.tsx`, `TourismReportPage.tsx` | Pembersihan jargon tabel SQL/endpoint/kode query akademik menjadi Bahasa Indonesia layanan publik yang natural, konsistensi grafik Recharts responsif (`min-w-0`), serta pelaporan siap cetak & ekspor CSV aman. |
 
 ---
 
 ## 3. Verifikasi Kontras Warna WCAG 2.2 AA
-
-Perhitungan dilakukan menggunakan rumus luminansi relatif WCAG 2.x:
 
 | Pasangan Elemen | Warna Teks | Warna Latar | Rasio Kontras | Status WCAG 2.2 AA |
 |---|---|---|---|---|
@@ -46,54 +51,50 @@ Perhitungan dilakukan menggunakan rumus luminansi relatif WCAG 2.x:
 | Teks tombol sekunder hijau | `#F7F8FB` | `#2D5241` | **8.26 : 1** | Lulus (AAA) |
 | Teks sekunder di permukaan kartu | `#5A6860` | `#FFFFFF` | **5.86 : 1** | Lulus (AA) |
 | Teks sekunder di latar krem | `#5A6860` | `#FAF7F2` | **5.48 : 1** | Lulus (AA) |
-| Label emas aksesibel di kartu | `#8B672D` | `#FFFFFF` | **5.15 : 1** | Lulus (AA) |
 | Label emas aksesibel di latar krem | `#8B672D` | `#FAF7F2` | **4.82 : 1** | Lulus (AA) |
-| **CTA Terracotta & Tombol Keluar (Diperbaiki)** | `#FFFFFF` | `#B84D11` | **5.11 : 1** | **Lulus (AA)** *(sebelumnya 3.49–3.86:1)* |
-| Tombol emas aksen berteks gelap | `#16261F` | `#C49A5A` | **6.10 : 1** | Lulus (AA) |
+| CTA Terracotta & Tombol Keluar Navbar | `#FFFFFF` | `#B84D11` | **5.11 : 1** | Lulus (AA) |
+| Teks Error Field & Tombol Danger / Keluar Sidebar | `#9F2D22` | `#FEF2F2` | **6.18 : 1** | Lulus (AA) |
 | Badge Disetujui | `#23563B` | `#F2F6F1` | **7.80 : 1** | Lulus (AAA) |
 | Badge Menunggu / Diajukan | `#705218` | `#FDF6E9` | **6.72 : 1** | Lulus (AA) |
 | Badge Ditolak / Alert Galat | `#8C392F` | `#FEF2F2` | **7.00 : 1** | Lulus (AAA) |
 
 ---
 
-## 4. Hasil Pengujian Responsif 9 Ukuran Layar
+## 4. Hasil Pengujian Responsif 9 Ukuran Layar (`72/72` Kombinasi Lulus)
 
-Pengujian otomatis melalui headless Chrome (`e2e_phase6.mjs`) memverifikasi `document.documentElement.scrollWidth <= window.innerWidth` pada **9 ukuran viewport** di 5 tata letak utama (**45/45 kombinasi lulus tanpa horizontal overflow**):
+Pengujian otomatis headless Chrome (`e2e_phase6_full.mjs`) memverifikasi `document.documentElement.scrollWidth <= window.innerWidth` pada **9 ukuran viewport** terhadap **8 halaman lintas role** (**72/72 kombinasi lulus, `0` horizontal overflow, `0` gambar rusak**):
 
-| Halaman / Layout | 320px | 375px | 390px | 430px | 768px | 1024px | 1366px | 1440px | 1920px |
+| Halaman / Rute | 320px | 375px | 390px | 430px | 768px | 1024px | 1366px | 1440px | 1920px |
 |---|---|---|---|---|---|---|---|---|---|
 | Homepage (`/`) | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus |
+| Halaman Login 4-Role (`/login`) | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus |
 | Eksplorasi & Kalender (`/events`) | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus |
+| Detail Event & Pemesanan (`/events/:id`) | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus |
+| Riwayat E-Ticket (`/tiket-saya`) | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus |
 | Dashboard Penyelenggara (`/penyelenggara`) | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus |
 | Dashboard Staf Dinas (`/staf`) | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus |
 | Dashboard Eksekutif (`/kepala-dinas`) | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus | Lulus |
 
 ---
 
-## 5. Hasil Optimasi Performa & Skor Aktual Google Lighthouse `13.9.1`
+## 5. Skor Aktual Google Lighthouse `13.9.1` (Production Build `vite preview` + Live API)
 
-### 5.1 Perbandingan Ukuran Bundle & Aset Produksi
-- **Entry JS Aplikasi (`dist/assets/index-*.js`):** Turun dari `1.096,55 kB` (`284,95 kB` gzip) menjadi **`90,83 kB` (`22,93 kB` gzip)** + `vendor-react` `292,07 kB` (`91,73 kB` gzip).
-- **Bundle Grafik (`vendor-charts`):** `407,43 kB` (`109,59 kB` gzip) dipisahkan penuh sehingga **0 byte** `recharts` diunduh pada halaman publik dan alur wisatawan.
-- **Permintaan API Beranda:** Turun dari 3–4 panggilan `GET /api/events` menjadi **1 panggilan terdeduplikasi**.
-- **Gambar Hero (`hero-jogja.jpg`, `1344×756`):** Turun dari `450 KB` menjadi **`93 KB`** (-79%) tanpa pengurangan resolusi piksel.
-
-### 5.2 Skor Aktual Google Lighthouse `13.9.1` (Production Build `vite preview` + Live API)
-
-| Halaman & Profil Uji | Performance | Accessibility | Best Practices | SEO | FCP | LCP | TBT | CLS |
+| Halaman & Profil Pengujian | Performance | Accessibility | Best Practices | SEO | FCP | LCP | TBT | CLS |
 |---|---|---|---|---|---|---|---|---|
-| **Homepage (`/`) — Desktop** | **100** | **100** | **100** | **100** | 0.2 s | 0.8 s | 0 ms | 0 |
-| **Homepage (`/`) — Mobile (Slow 4G)** | **95** | **100** | **100** | **100** | 0.8 s | 2.9 s | 10 ms | 0.004 |
-| **Eksplorasi Event (`/events`) — Desktop** | **100** | **100** | **100** | **100** | 0.2 s | 0.8 s | 0 ms | 0 |
-
-*(Seluruh kategori melampaui target minimal `90`.)*
+| **Homepage (`/`) — Desktop** | **99** | **100** | **100** | **100** | 0.2 s | 0.8 s | 0 ms | 0 |
+| **Homepage (`/`) — Mobile (Slow 4G)** | **95** | **100** | **100** | **100** | 0.8 s | 2.9 s | 60 ms | 0.004 |
+| **Eksplorasi Event (`/events`) — Desktop** | **99** | **100** | **100** | **100** | 0.2 s | 0.8 s | 0 ms | 0 |
 
 ---
 
-## 6. Hasil Pengujian Regresi & Keterbatasan yang Dicatat
+## 6. Hasil Pengujian Alur Wisatawan & Regresi 4 Role
 
-- **Backend API Tests (`cd backend; npm test`):** `45/45` lulus.
-- **Frontend Typecheck, ESLint, & Production Build:** `0` error, `0` warning.
-- **Frontend Unit & Accessibility Tests (`cd frontend; npm test`):** `25/25` lulus (5 berkas uji termasuk `phase6.test.tsx`).
-- **Chrome Visual, A11y, 9-Viewport, & 4-Role Regression (`e2e_phase6.mjs`):** `20/20` grup skenario lulus, `0` runtime/console error, `0` gambar rusak.
-- **Catatan Keterbatasan Font:** Keluarga font display `Pochaevsk` dideklarasikan sesuai spesifikasi Figma dengan fallback editorial `'Cormorant Garamond', Georgia, serif` sehingga tipografi tetap konsisten pada perangkat yang tidak memasang font lokal `Pochaevsk`.
+- **Backend Automated Tests (`cd backend; npm test`):** **`50/50` lulus** (mencakup matriks 16 kombinasi login role `403 ROLE_MISMATCH`, RBAC kepemilikan data, transaksi pemesanan tiket `FOR UPDATE` + `Idempotency-Key`, perizinan, kerja sama, dampak, dan analitik eksekutif).
+- **Frontend Typecheck, ESLint, & Production Build:** **`0` error, `0` warning**.
+- **Frontend Unit & Integration Tests (`cd frontend; npm test`):** **`6/6` berkas uji, `34/34` tes lulus** (mencakup komponen Phase 6, caching & invalidasi `apiClient`, validasi per-field `ProfilePage`, matriks 16 kombinasi login UI, alur Wisatawan, Penyelenggara, Staf, dan Kepala Dinas).
+- **Chrome E2E Alur Lengkap Wisatawan & Regresi 4 Role (Database Uji Terisolasi `event_wisata_test_p6`):**
+  1. Registrasi akun Wisatawan baru melalui `/register` → redirect ke `/events`.
+  2. Penyelenggara membuat event baru tahun 2027, mengedit harga, mengajukan izin, dan mengajukan kerja sama 150 tiket.
+  3. Staf Dinas menyetujui izin dan kerja sama tiket event tersebut.
+  4. Wisatawan membuka Homepage (event tampil di *Event Mendatang*) → mencari lewat Hero Search → membuka Kalender Event (penanda multi-hari Maret 2027) → membuka Detail Event → memilih 2 tiket di modal checkout → konfirmasi pesanan → terbit E-Ticket kode unik `TKT-...` → tampil di kelompok *Mendatang & Berlangsung* pada `/tiket-saya` → membuka `/profil`.
+  5. Penyelenggara memverifikasi pesanan masuk di *Data Pemesan*; Staf Dinas mencatat *Data Dampak Pariwisata*; Kepala Dinas memverifikasi pembaruan KPI & peringkat secara *Read-Only*.

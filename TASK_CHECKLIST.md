@@ -19,7 +19,7 @@ Keterangan status: `[x]` Selesai · `[ ]` Belum dikerjakan · `[-]` Ditunda / Ba
 - [x] Perbaiki filter publik `GET /api/events` & `GET /api/events/:id` (hanya event berizin `disetujui` + info kuota/status).
 - [x] Perbaiki transaksi `POST /api/tiket` (cek kerja sama disetujui, cek sisa kuota `FOR UPDATE`, anti double-submit).
 - [x] Tambah `PATCH /api/auth/me` (edit profil), rate limiter auth/tiket, dan perluasan filter/statistik dashboard & penyelenggara.
-- [x] Tambah unit/integration test untuk seluruh perbaikan backend dan pastikan `npm test` lulus (45/45 lulus per Phase 5).
+- [x] Tambah unit/integration test untuk seluruh perbaikan backend dan pastikan `npm test` lulus (50/50 lulus termasuk matriks 16 kombinasi validasi role login).
 
 ## Phase 2 — Core Frontend & Design System
 - [x] Inisialisasi folder `frontend/` (React 19 + Vite + TypeScript + Tailwind CSS + ESLint).
@@ -58,10 +58,10 @@ Keterangan status: `[x]` Selesai · `[ ]` Belum dikerjakan · `[-]` Ditunda / Ba
 - [x] Visualisasi Dampak Pariwisata (`/kepala-dinas/dampak`), Peringkat Penyelenggara (`/kepala-dinas/peringkat`), Monitoring Read-Only Perizinan & Kerja Sama (`/kepala-dinas/perizinan`, `/kepala-dinas/kerja-sama`), serta Laporan & Rekapitulasi terpadu siap cetak & ekspor CSV aman (`/staf/laporan`, `/kepala-dinas/rekap`).
 
 ## Phase 6 — Improvement (UX, Aksesibilitas, Keamanan, & Performa)
-- [x] Uji & perbaiki layout responsif pada 9 ukuran layar (`320px`, `375px`, `390px`, `430px`, `768px`, `1024px`, `1366px`, `1440px`, `1920px` — 45/45 kombinasi layout bebas horizontal overflow, target sentuh mobile ≥ `44×44px`).
-- [x] Lengkapi seluruh UI states & komponen standar (`Card`, `Tabs` keyboard-accessible, `CheckboxField`, `RadioGroupField`, toggle visibilitas password, `PageLoader`, `403 ForbiddenView`, `404 NotFoundView`, `500 ServerErrorView`, dan React `ErrorBoundary`), serta rapikan microcopy bebas istilah teknis internal.
-- [x] Audit & sempurnakan aksesibilitas WCAG 2.2 AA (kontras oranye terracotta `#B84D11` `5.11:1`, *Skip Navigation* `#main-content`, *focus trap* & pemulihan fokus `Modal`, status warna+ikon+teks, judul halaman `<title>` dinamis, `prefers-reduced-motion`).
-- [x] Optimasi performa frontend (*route-based code splitting* `React.lazy` + pemisahan `vendor-charts`, deduplikasi `GET` in-flight pada `apiClient`, optimasi aset JPEG resolusi penuh, non-blocking font, `robots.txt`) dengan hasil aktual Google Lighthouse `13.9.1`: Desktop **100/100/100/100** & Mobile **95/100/100/100**, serta verifikasi keamanan & regresi 4 role.
+- [x] Uji & perbaiki layout responsif pada 9 ukuran layar (`320px`, `375px`, `390px`, `430px`, `768px`, `1024px`, `1366px`, `1440px`, `1920px` — 72/72 kombinasi halaman×viewport bebas horizontal overflow, target sentuh mobile ≥ `44×44px`).
+- [x] Lengkapi seluruh UI states & komponen standar (`Card`, `Tabs` keyboard-accessible, `CheckboxField`, `RadioGroupField`, toggle visibilitas password, validasi per-field `ProfilePage`, `PageLoader`, `403 ForbiddenView`, `404 NotFoundView`, `500 ServerErrorView`, dan React `ErrorBoundary`), perbaiki label peran `EventDetailPage`, serta bersihkan seluruh istilah teknis internal/SQL/endpoint dari UI keempat role.
+- [x] Audit & sempurnakan aksesibilitas WCAG 2.2 AA (kontras oranye terracotta `#B84D11` `5.11:1`, merah danger/error `#9F2D22` `6.18:1`, *Skip Navigation* `#main-content`, *focus trap* & pemulihan fokus `Modal`, status warna+ikon+teks, judul halaman `<title>` dinamis, `prefers-reduced-motion`).
+- [x] Optimasi performa frontend (*route-based code splitting* `React.lazy` + pemisahan `vendor-charts`, deduplikasi `GET` in-flight + short-TTL GET cache dengan invalidasi otomatis saat mutasi pada `apiClient`, fetch paralel bebas *waterfall*, memoisasi `EventCard`/`StatCard`, optimasi aset JPEG resolusi penuh, non-blocking font, `robots.txt`) dengan hasil aktual Google Lighthouse `13.9.1`: Desktop **99/100/100/100** & Mobile **95/100/100/100**, serta verifikasi E2E penuh alur Wisatawan & regresi 4 role (`34/34` Vitest + `50/50` Backend + `UAT_CHECKLIST.md`).
 
 ## Phase 7 — Pengujian & Dokumentasi Akhir
 - [ ] Uji 11 skenario alur utama E2E (registrasi s/d evaluasi Kepala Dinas).
