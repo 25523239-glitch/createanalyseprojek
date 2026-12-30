@@ -1,14 +1,47 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import App from '../App';
 import { EventLocationMap } from '../components/events/EventLocationMap';
 import { PublicFooter } from '../components/layout/PublicLayout';
+import { AuthProvider } from '../context/AuthContext';
+import { ToastProvider } from '../context/ToastContext';
+import { setStoredToken } from '../lib/apiClient';
 import { geocodeService } from '../services/geocodeService';
+import type { IzinItem, User } from '../types/api';
 import { formatJumlahPengguna } from '../utils/format';
+
+const KEPALA_DINAS_USER: User = {
+  id_pengguna: 6,
+  nama: 'Hartono Kepala Dinas',
+  email: 'hartono@dinpar.id',
+  peran: 'kepala',
+};
+
+const APPROVED_PERMIT: IzinItem = {
+  id_izin: 1,
+  id_event: 1,
+  id_pemroses: 4,
+  tanggal_pengajuan: '2026-04-10',
+  status: 'disetujui',
+  catatan: 'Dokumen rencana pelaksanaan acara dan tata tertib pengunjung dinyatakan lengkap.',
+  tanggal_diproses: '2026-04-15',
+  nama_event: 'ARTJOG 2026',
+  deskripsi: 'Pameran seni rupa kontemporer tahunan di Yogyakarta.',
+  lokasi: 'Museum Nasional Jogja',
+  tanggal_mulai: '2026-06-01',
+  tanggal_selesai: '2026-09-01',
+  harga_tiket: 50000,
+  id_penyelenggara: 2,
+  penyelenggara: 'Panitia ARTJOG',
+  email_penyelenggara: 'panitia@artjog.id',
+  diproses_oleh: 'Rani Staf Dinas',
+};
 
 describe('Phase 6B Additional Features & Document Requirements', () => {
   afterEach(() => {
     cleanup();
+    setStoredToken(null);
     geocodeService.clearClientCache();
     window.sessionStorage.clear();
     vi.restoreAllMocks();
@@ -170,6 +203,79 @@ describe('Phase 6B Additional Features & Document Requirements', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('region', { name: /Peta lokasi Sekaten 2026/i })).toBeInTheDocument();
+    });
+  });
+
+  it('F-12: Klik Surat Izin Terbit pada Portal Kepala Dinas membuka pratinjau A4 ber-watermark simulasi tanpa hak mutasi (Read-Only)', async () => {
+    setStoredToken('jwt-kepala-6');
+    const printSpy = vi.spyOn(window, 'print').mockImplementation(() => {});
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith('/auth/me')) {
+          return new Response(JSON.stringify({ data: KEPALA_DINAS_USER }), { status: 200 });
+        }
+        if (url.includes('/izin')) {
+          return new Response(
+            JSON.stringify({
+              data: [APPROVED_PERMIT],
+              meta: { limit: 8, offset: 0, jumlah: 1, total: 1 },
+            }),
+            { status: 200 },
+          );
+        }
+        return new Response(JSON.stringify({ data: [] }), { status: 200 });
+      }),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/kepala-dinas/perizinan']}>
+        <ToastProvider>
+          <AuthProvider>
+            <App />
+          </AuthProvider>
+        </ToastProvider>
+      </MemoryRouter>,
+    );
+
+    // Pastikan Kepala Dinas tetap Read-Only (tanpa tombol Setujui atau Tolak)
+    const suratBtn = await screen.findByRole('button', { name: /Surat Izin Terbit/i });
+    expect(screen.queryByRole('button', { name: /^Setujui$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Tolak$/i })).not.toBeInTheDocument();
+
+    fireEvent.click(suratBtn);
+
+    // Verifikasi dokumen format A4, kop resmi, watermark wajib, dan data aktual database
+    const sheet = await screen.findByRole('article', {
+      name: /Lembar dokumen pratinjau surat izin format A4/i,
+    });
+    expect(sheet).toBeInTheDocument();
+    expect(screen.getAllByText('SIMULASI AKADEMIK — TIDAK BERLAKU SEBAGAI IZIN').length).toBeGreaterThanOrEqual(2);
+    expect(within(sheet).getByText('PEMERINTAH KOTA YOGYAKARTA')).toBeInTheDocument();
+    expect(within(sheet).getAllByText('DINAS PARIWISATA KOTA YOGYAKARTA').length).toBeGreaterThan(0);
+    expect(within(sheet).getByText(/SURAT IZIN PENYELENGGARAAN EVENT PARIWISATA/i)).toBeInTheDocument();
+    expect(within(sheet).getByText(/Belum Ada Penerbitan Nomor Resmi/i)).toBeInTheDocument();
+    expect(within(sheet).getAllByText(/IZN-0001/i).length).toBeGreaterThan(0);
+    expect(within(sheet).getByText('ARTJOG 2026')).toBeInTheDocument();
+    expect(within(sheet).getByText('Panitia ARTJOG')).toBeInTheDocument();
+    expect(within(sheet).getByText('Museum Nasional Jogja')).toBeInTheDocument();
+    expect(within(sheet).getByText('Rani Staf Dinas')).toBeInTheDocument();
+
+    // Uji tombol Cetak & Simpan PDF
+    fireEvent.click(screen.getByRole('button', { name: /^Cetak$/i }));
+    expect(printSpy).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: /Simpan PDF/i }));
+    expect(await screen.findByText(/Panduan Menyimpan Berkas PDF A4/i)).toBeInTheDocument();
+
+    // Uji tombol Tutup
+    fireEvent.click(screen.getByRole('button', { name: /Tutup pratinjau surat izin/i }));
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('article', { name: /Lembar dokumen pratinjau surat izin format A4/i }),
+      ).not.toBeInTheDocument();
     });
   });
 });

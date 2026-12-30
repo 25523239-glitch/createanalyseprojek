@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, Eye, Info, Printer, RotateCcw } from 'lucide-react';
+import { Download, Eye, FileText, Info, Printer, RotateCcw } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
+import { DigitalPermitPreviewModal } from '../../components/permits/DigitalPermitPreviewModal';
 import { Button } from '../../components/ui/Button';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/FeedbackStates';
 import { Modal } from '../../components/ui/Modal';
@@ -45,6 +46,7 @@ export function TourismReportPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [detailEventId, setDetailEventId] = useState<number | null>(null);
+  const [previewPermit, setPreviewPermit] = useState<IzinItem | null>(null);
 
   useEffect(() => {
     void eventService
@@ -499,7 +501,21 @@ export function TourismReportPage() {
                               <p className="text-[#5A6860]">{p.penyelenggara ?? '—'}</p>
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap">{formatTanggal(p.tanggal_pengajuan)}</td>
-                            <td className="px-4 py-3"><ApprovalBadge status={p.status} /></td>
+                            <td className="px-4 py-3">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <ApprovalBadge status={p.status} />
+                                {p.status === 'disetujui' && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setPreviewPermit(p)}
+                                    className="inline-flex min-h-[28px] items-center gap-1 rounded-full border border-[#23563B]/35 bg-[#F2F6F1] px-2.5 py-0.5 text-[11px] font-bold text-[#23563B] transition-colors duration-150 hover:bg-[#23563B] hover:text-white print:hidden"
+                                  >
+                                    <FileText className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                    Surat Izin Terbit
+                                  </button>
+                                )}
+                              </div>
+                            </td>
                             <td className="px-4 py-3 whitespace-nowrap">
                               {p.diproses_oleh ?? '—'} {p.tanggal_diproses ? `(${formatTanggal(p.tanggal_diproses)})` : ''}
                             </td>
@@ -718,6 +734,11 @@ export function TourismReportPage() {
           </div>
         )}
       </Modal>
+      <DigitalPermitPreviewModal
+        open={Boolean(previewPermit)}
+        permit={previewPermit}
+        onClose={() => setPreviewPermit(null)}
+      />
     </DashboardLayout>
   );
 }

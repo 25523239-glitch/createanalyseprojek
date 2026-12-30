@@ -4,6 +4,7 @@ import {
   Clock3,
   Eye,
   FileCheck2,
+  FileText,
   Info,
   RefreshCw,
   Send,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
+import { DigitalPermitPreviewModal } from '../../components/permits/DigitalPermitPreviewModal';
 import { Button } from '../../components/ui/Button';
 import { DataTable, type ColumnDef } from '../../components/ui/DataTable';
 import { Skeleton, StateAlert } from '../../components/ui/FeedbackStates';
@@ -55,6 +57,9 @@ export function OrganizerPermitsPage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [detailItem, setDetailItem] = useState<IzinItem | null>(null);
+
+  // Pratinjau Surat Izin Digital (F-12)
+  const [previewPermit, setPreviewPermit] = useState<IzinItem | null>(null);
 
   const loadMyEvents = useCallback(async () => {
     setEventsLoading(true);
@@ -206,7 +211,23 @@ export function OrganizerPermitsPage() {
     {
       key: 'status',
       header: 'Status',
-      render: (item) => <ApprovalBadge status={item.status} />,
+      render: (item) => (
+        <div className="space-y-1.5">
+          <div>
+            <ApprovalBadge status={item.status} />
+          </div>
+          {item.status === 'disetujui' && (
+            <button
+              type="button"
+              onClick={() => setPreviewPermit(item)}
+              className="inline-flex min-h-[30px] items-center gap-1 rounded-full border border-[#23563B]/35 bg-[#F2F6F1] px-2.5 py-1 text-[11px] font-bold text-[#23563B] transition-colors duration-150 hover:bg-[#23563B] hover:text-white"
+            >
+              <FileText className="h-3 w-3 shrink-0" aria-hidden="true" />
+              Surat Izin Terbit
+            </button>
+          )}
+        </div>
+      ),
     },
     {
       key: 'verifikasi',
@@ -591,7 +612,13 @@ export function OrganizerPermitsPage() {
               />
             )}
 
-            <div className="flex justify-end gap-2 border-t border-[#E1E7DF] pt-4">
+            <div className="flex flex-wrap justify-end gap-2 border-t border-[#E1E7DF] pt-4">
+              {detailItem.status === 'disetujui' && (
+                <Button variant="secondary" size="sm" onClick={() => setPreviewPermit(detailItem)}>
+                  <FileText className="h-4 w-4" aria-hidden="true" />
+                  Pratinjau Surat Izin
+                </Button>
+              )}
               <Link to={`/penyelenggara/event/${detailItem.id_event}`} onClick={() => setDetailOpen(false)}>
                 <Button variant="outline" size="sm">
                   Buka Detail Event
@@ -604,6 +631,11 @@ export function OrganizerPermitsPage() {
           </div>
         ) : null}
       </Modal>
+      <DigitalPermitPreviewModal
+        open={Boolean(previewPermit)}
+        permit={previewPermit}
+        onClose={() => setPreviewPermit(null)}
+      />
     </DashboardLayout>
   );
 }

@@ -5,6 +5,7 @@ import {
   Edit3,
   ExternalLink,
   FileCheck2,
+  FileText,
   Handshake,
   MapPin,
   Ticket,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
+import { DigitalPermitPreviewModal } from '../../components/permits/DigitalPermitPreviewModal';
 import { Button } from '../../components/ui/Button';
 import { EmptyState, ErrorState, ForbiddenView, NotFoundView, Skeleton, StateAlert } from '../../components/ui/FeedbackStates';
 import { ConfirmDialog, Modal } from '../../components/ui/Modal';
@@ -52,6 +54,7 @@ export function OrganizerEventDetailPage() {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteBlockedMsg, setDeleteBlockedMsg] = useState<string | null>(null);
+  const [previewPermit, setPreviewPermit] = useState<IzinItem | null>(null);
 
   const loadDetail = useCallback(async () => {
     if (!id) return;
@@ -334,9 +337,21 @@ export function OrganizerEventDetailPage() {
                 <ul className="mt-4 space-y-3">
                   {permits.map((p) => (
                     <li key={p.id_izin} className="rounded-2xl border border-[#E1E7DF] bg-[#FAF7F2]/60 p-4 text-xs">
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-bold text-[#16261F]">Pengajuan #{p.id_izin}</span>
-                        <ApprovalBadge status={p.status} />
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <ApprovalBadge status={p.status} />
+                          {p.status === 'disetujui' && (
+                            <button
+                              type="button"
+                              onClick={() => setPreviewPermit(p)}
+                              className="inline-flex min-h-[28px] items-center gap-1 rounded-full border border-[#23563B]/35 bg-[#F2F6F1] px-2.5 py-0.5 text-[11px] font-bold text-[#23563B] transition-colors duration-150 hover:bg-[#23563B] hover:text-white"
+                            >
+                              <FileText className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              Surat Izin Terbit
+                            </button>
+                          )}
+                        </div>
                       </div>
                       <p className="mt-1.5 text-[#5A6860]">
                         Diajukan: {formatTanggal(p.tanggal_pengajuan)}
@@ -493,6 +508,11 @@ export function OrganizerEventDetailPage() {
           </div>
         </div>
       </Modal>
+      <DigitalPermitPreviewModal
+        open={Boolean(previewPermit)}
+        permit={previewPermit}
+        onClose={() => setPreviewPermit(null)}
+      />
     </DashboardLayout>
   );
 }
