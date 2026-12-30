@@ -54,7 +54,7 @@ function getNavForRole(role: UserRole): { overline: string; title: string; subti
       };
     case 'staf':
       return {
-        overline: 'PORTAL STAF DINAS PARIWISATA',
+        overline: 'PORTAL STAF DINAS PARIWISATA KOTA YOGYAKARTA',
         title: 'Kelola Izin, Event, & Data Dampak',
         subtitle: 'Verifikasi pengajuan izin serta kerja sama tiket, pantau event, dan catat indikator dampak wisata.',
         items: [
@@ -70,7 +70,7 @@ function getNavForRole(role: UserRole): { overline: string; title: string; subti
       };
     case 'kepala':
       return {
-        overline: 'PORTAL KEPALA DINAS PARIWISATA',
+        overline: 'PORTAL KEPALA DINAS PARIWISATA KOTA YOGYAKARTA',
         title: 'Evaluasi Dampak',
         subtitle: 'Pantau ringkasan perizinan, pemesanan tiket, dan indikator dampak pariwisata berbasis data aktual (Read-Only).',
         items: [
@@ -286,8 +286,8 @@ export function DashboardLayout({
 
       <footer className="mt-auto bg-[#16261F] text-[#FAF7F2] print:hidden">
         <div className="mx-auto flex max-w-[1152px] flex-col items-center justify-between gap-2 px-6 py-6 text-xs text-[#DCE5D6] sm:flex-row sm:text-sm">
-          <span>Portal Terpadu Manajemen Event &amp; Evaluasi Dampak</span>
-          <span>© 2026 EventJogja · Dinas Pariwisata Kota Yogyakarta</span>
+          <span>Portal Terpadu Manajemen Event &amp; Evaluasi Dampak · dispar@jogjakota.go.id</span>
+          <span>© 2026 EventJogja · Pemerintah Kota Yogyakarta · Dinas Pariwisata Kota Yogyakarta</span>
         </div>
       </footer>
     </div>

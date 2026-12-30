@@ -82,8 +82,8 @@
 8. **Layar/Komponen Navigasi Dashboard & State:** Sidebar/Drawer responsif per role, Breadcrumb, Pagination, Dropdown/DatePicker aksesibel, Toast, Confirmation Dialog, dan 16 UI states (Loading, Skeleton, Empty, Error, Success, Disabled, Hover, Focus, Validation, 401/Session Expired, 403 Forbidden, Network Error, Event Not Found, Ticket Unavailable, Izin Ditolak).
 
 ### 3.2 Masalah Konten, Typo, & Data Placeholder di Figma
-- **Typo Teks UI:** `"4 pengguana"` (seharusnya `"4 pengguna"`), `"Manajemen Pangguna & Sistem"` (nama frame), nama layer tombol `"Ekspor Laporan (PDF/Excel)"` masih bernama `"+ Tambah Event Baru"`.
-- **Inkonsistensi Alamat/Instansi:** Kartu login menyebut `"Dinas Pariwisata DIY"` / `"Kota Yogyakarta"`, footer menyebut `"Dinas Pariwisata Kota Yogyakarta"` dengan email `dispar@jogjaprov.go.id`. Perlu diseragamkan bersama pemilik proyek.
+- **Temuan Typo Teks pada Frame Asli Figma (Telah Diperbaiki di Implementasi):** Frame Figma Section 15 memuat teks statis `"4 pengguana"` dan judul frame `"Manajemen Pangguna & Sistem"`, serta layer tombol `"Ekspor Laporan (PDF/Excel)"` bernama `"+ Tambah Event Baru"`. Seluruh kode produksi menggunakan ejaan baku `"<jumlah> pengguna"` berbasis total data aktual (`formatJumlahPengguna`) tanpa angka statis.
+- **Standarisasi Domain & Instansi Pemerintah Kota (Telah Diseragamkan di Implementasi):** Frame asli Figma mencampurkan penyebutan provinsi dan kota. Seluruh tampilan aplikasi, footer publik, kop laporan, dan pratinjau surat izin diseragamkan menjadi **`PEMERINTAH KOTA YOGYAKARTA`** dan **`DINAS PARIWISATA KOTA YOGYAKARTA`** dengan domain resmi `jogjakota.go.id` (`dispar@jogjakota.go.id`).
 - **Placeholder Fiktif:** Data contoh di Figma memakai nama karakter Marvel/aktor (`Doctor Doom`, `Cyclops`, `Chris Martin`, `Sadie Sink`, `Peter Parker`, `Millie Bobby`) dan angka fiktif (`475 rb+`, `78%`, `325 rb Domestik / 65 rb Mancanegara`). **Seluruh data produksi wajib berasal dari REST API backend**, tanpa angka statistik fiktif!
 
 ### 3.3 Audit Aksesibilitas (WCAG 2.1 AA) & Responsivitas

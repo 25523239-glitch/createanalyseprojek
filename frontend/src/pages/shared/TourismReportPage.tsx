@@ -248,8 +248,12 @@ export function TourismReportPage() {
       <div className="space-y-6">
         {/* Kop Cetak (hanya tampil saat print) */}
         <div className="hidden border-b-2 border-[#16261F] pb-4 print:block">
-          <p className="text-xs font-bold tracking-widest uppercase">Dinas Pariwisata Kota Yogyakarta — EventJogja</p>
-          <h2 className="mt-1 font-editorial text-2xl font-bold">Laporan Rekapitulasi Event &amp; Dampak Pariwisata</h2>
+          <p className="text-[11px] font-bold tracking-widest uppercase">Pemerintah Kota Yogyakarta</p>
+          <p className="text-xs font-bold tracking-widest uppercase">Dinas Pariwisata Kota Yogyakarta</p>
+          <p className="text-[11px] text-[#5A6860]">
+            Jl. Malioboro No. 56, Kota Yogyakarta · Pos-el: dispar@jogjakota.go.id · Laman: pariwisata.jogjakota.go.id
+          </p>
+          <h2 className="mt-2 font-editorial text-2xl font-bold">Laporan Rekapitulasi Event &amp; Dampak Pariwisata</h2>
           <p className="text-xs">
             Periode: {dari ? formatTanggal(dari) : 'Awal'} s.d. {sampai ? formatTanggal(sampai) : 'Terkini'} · Dicetak
             oleh: {user?.nama}

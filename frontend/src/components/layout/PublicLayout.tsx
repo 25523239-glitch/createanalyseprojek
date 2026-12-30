@@ -209,18 +209,25 @@ export function PublicFooter() {
     <footer className="mt-16 bg-[#16261F] text-[#FAF7F2]">
       <div className="mx-auto grid max-w-[1152px] gap-8 px-6 py-12 md:grid-cols-3">
         <div>
-          <p className="font-script-brand text-4xl leading-tight text-white">Event Jogja</p>
-          <p className="mt-3 text-sm leading-relaxed text-[#DCE5D6]">
+          <p className="text-[11px] font-bold tracking-widest text-[#C49A5A] uppercase">
+            Pemerintah Kota Yogyakarta
+          </p>
+          <p className="font-script-brand mt-1 text-4xl leading-tight text-white">Event Jogja</p>
+          <p className="mt-2 text-xs font-semibold tracking-wide text-[#FAF7F2]">
+            Dinas Pariwisata Kota Yogyakarta
+          </p>
+          <p className="mt-2.5 text-sm leading-relaxed text-[#DCE5D6]">
             Layanan informasi kalender acara wisata, perizinan penyelenggara, pemesanan e-tiket resmi, dan evaluasi dampak pariwisata Kota Yogyakarta.
           </p>
         </div>
 
         <div className="space-y-2 text-sm text-[#FAF7F2]/90">
           <p className="font-display-jogja text-base font-semibold text-white">Informasi Layanan</p>
-          <p>Alamat Kantor: Jl. Malioboro No. 56, Kota Yogyakarta, DIY</p>
+          <p>Alamat Kantor: Jl. Malioboro No. 56, Kota Yogyakarta</p>
           <p>Telepon Layanan: (0274) 587486</p>
-          <p>Email Resmi: dispar@jogjaprov.go.id</p>
-          <p>Jam Layanan: Senin – Jumat, 08.00 – 15.30 WIB</p>
+          <p>Email Resmi: dispar@jogjakota.go.id</p>
+          <p>Laman Resmi: pariwisata.jogjakota.go.id</p>
+          <p>Jam Layanan: Senin - Jumat, 08.00 - 15.30 WIB</p>
         </div>
 
         <div className="space-y-2 text-sm">
@@ -242,7 +249,9 @@ export function PublicFooter() {
               </Link>
             </li>
           </ul>
-          <p className="pt-3 text-xs text-[#DCE5D6]/80">© 2026 EventJogja · Dinas Pariwisata Kota Yogyakarta</p>
+          <p className="pt-3 text-xs text-[#DCE5D6]/80">
+            © 2026 EventJogja · Pemerintah Kota Yogyakarta · Dinas Pariwisata Kota Yogyakarta
+          </p>
         </div>
       </div>
     </footer>

@@ -208,9 +208,8 @@ export function StaffEventMonitoringPage({ readOnly = false }: { readOnly?: bool
         <div className="flex items-start gap-2.5 rounded-2xl border border-[#EAE0D3] bg-[#FAF7F2] px-4 py-3 text-xs text-[#5A6860]">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#8B672D]" aria-hidden="true" />
           <span>
-            Halaman ini menggunakan scope internal (<code className="font-mono-code">GET /api/events?scope=semua</code>)
-            sehingga seluruh event — termasuk yang belum disetujui izinnya — tetap dapat dipantau oleh Dinas Pariwisata
-            tanpa mengeksposnya ke halaman publik.
+            Halaman ini menampilkan seluruh event terdaftar di lingkungan Dinas Pariwisata Kota Yogyakarta, termasuk
+            pengajuan yang masih dalam antrean verifikasi dan belum ditampilkan pada halaman publik.
           </span>
         </div>
 
