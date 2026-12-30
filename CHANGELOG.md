@@ -4,6 +4,20 @@ Catatan perubahan pengembangan aplikasi full-stack **EventJogja — Sistem Manaj
 
 ---
 
+## [Phase 6B] — Additional Features & Document Requirements Alignment (`feat/document-requirements`)
+
+### Added
+- **Peta Lokasi Interaktif pada Detail Event (`F-06` — `EventLocationMap.tsx`, `EventDetailPage.tsx`, `geocodeService.ts`, `backend/src/routes/geocode.js`)**: Mengintegrasikan peta interaktif **Leaflet + OpenStreetMap** yang dipisah ke chunk `vendor-map` terpisah, dilengkapi marker SVG EventJogja, popup nama & lokasi acara bebas XSS, kontrol zoom aksesibel `44x44px`, tombol `Buka di Google Maps` dan `Petunjuk Arah`, atribusi OpenStreetMap, serta endpoint `GET /api/geocode?lokasi=...` berbasis OpenStreetMap Nominatim khusus wilayah Daerah Istimewa Yogyakarta dengan caching memori 24 jam, throttle 1 req/detik, dan fallback jujur tanpa koordinat fiktif bila lokasi tidak terpetakan.
+- **Pratinjau Surat Izin Digital Format A4 (`F-12` — `DigitalPermitPreviewModal.tsx`)**: Menyediakan pratinjau dokumen surat izin format A4 berlatar putih dengan kop resmi **`PEMERINTAH KOTA YOGYAKARTA`** dan **`DINAS PARIWISATA KOTA YOGYAKARTA`**, cetak A4 terisolasi (`@media print`), panduan simpan PDF browser, data aktual database (`izin_event`, `event`, `pengguna`), serta watermark wajib **`SIMULASI AKADEMIK — TIDAK BERLAKU SEBAGAI IZIN`** tanpa nomor surat/stempel/tanda tangan/QR fiktif. Dipicu melalui tombol `Surat Izin Terbit` pada Portal Kepala Dinas (`/kepala-dinas/perizinan` & `/kepala-dinas/rekap`, tetap *Read-Only*), Portal Staf (`/staf/izin` & `/staf/laporan`), dan Portal Penyelenggara (`/penyelenggara/izin` & `/penyelenggara/event/:id`).
+- **Dokumen Manajemen Perubahan Database & Gap Analysis Portal Admin**: Menambahkan `PHASE_6B_GAP_ANALYSIS.md`, `DATABASE_CHANGE_PROPOSAL.md`, `FEATURE_REQUIREMENT_MAPPING.md`, serta skrip proposal DDL terpisah yang belum dieksekusi di `backend/migrations/proposals/001_phase6b_admin_kategori_audit.{up,down}.sql` untuk kebutuhan `F-04` (`kategori_event`), `F-21` (`audit_log`), dan role kelima `admin`.
+- **Suite Pengujian Otomatis Phase 6B (`frontend/src/test/phase6b.test.tsx`, `backend/test/api.test.js`)**: Menambahkan pengujian unit/integrasi untuk geocoding DIY + caching (`53/53` tes backend lulus) serta komponen peta Leaflet, pratinjau surat izin A4 Read-Only Kepala Dinas, domain Pemkot Yogyakarta, dan helper jumlah pengguna dinamis (`40/40` tes Vitest frontend lulus).
+
+### Changed
+- **Standarisasi Domain & Nama Instansi Pemerintah Kota (`Minor-01`)**: Memperbarui kontak resmi aplikasi dari `dispar@jogjaprov.go.id` menjadi `dispar@jogjakota.go.id` (`pariwisata.jogjakota.go.id`) dan menyeragamkan penamaan instansi menjadi `PEMERINTAH KOTA YOGYAKARTA` serta `DINAS PARIWISATA KOTA YOGYAKARTA` pada `PublicLayout.tsx`, `DashboardLayout.tsx`, `TourismReportPage.tsx`, `StaffEventMonitoringPage.tsx`, `EventDetailPage.tsx`, dan `UI_UX_AUDIT.md`.
+- **Pelabelan Dinamis Jumlah Pengguna (`Minor-02`)**: Menambahkan utilitas `formatJumlahPengguna` pada `frontend/src/utils/format.ts` dan menerapkannya pada badge jumlah pengguna `ExecutiveRankingPage.tsx` tanpa angka statis `4` maupun typo `"pengguana"`.
+
+---
+
 ## [Phase 6 Refinement & Post-UAT Polish] — Penyempurnaan UI/UX, Konten, Caching API, & Regresi 4 Role (`feat/ui-improvements`)
 
 ### Added

@@ -63,6 +63,15 @@ Keterangan status: `[x]` Selesai · `[ ]` Belum dikerjakan · `[-]` Ditunda / Ba
 - [x] Audit & sempurnakan aksesibilitas WCAG 2.2 AA (kontras oranye terracotta `#B84D11` `5.11:1`, merah danger/error `#9F2D22` `6.18:1`, *Skip Navigation* `#main-content`, *focus trap* & pemulihan fokus `Modal`, status warna+ikon+teks, judul halaman `<title>` dinamis, `prefers-reduced-motion`).
 - [x] Optimasi performa frontend (*route-based code splitting* `React.lazy` + pemisahan `vendor-charts`, deduplikasi `GET` in-flight + short-TTL GET cache dengan invalidasi otomatis saat mutasi pada `apiClient`, fetch paralel bebas *waterfall*, memoisasi `EventCard`/`StatCard`, optimasi aset JPEG resolusi penuh, non-blocking font, `robots.txt`) dengan hasil aktual Google Lighthouse `13.9.1`: Desktop **99/100/100/100** & Mobile **95/100/100/100**, serta verifikasi E2E penuh alur Wisatawan & regresi 4 role (`34/34` Vitest + `50/50` Backend + `UAT_CHECKLIST.md`).
 
+## Phase 6B — Additional Features & Document Requirements Alignment
+- [x] `F-06` — Detail Event & Peta Lokasi Interaktif (`EventDetailPage.tsx` + `EventLocationMap.tsx` berbasis Leaflet & OpenStreetMap + endpoint `GET /api/geocode` ber-cache memori 24 jam tanpa koordinat fiktif, lengkap tombol `Buka di Google Maps`, `Petunjuk Arah`, loading/error/unmapped fallback, dan atribusi OSM).
+- [x] `F-12` — Pratinjau Surat Izin Digital (`DigitalPermitPreviewModal.tsx` format A4 berlatar putih, kop `PEMERINTAH KOTA YOGYAKARTA` & `DINAS PARIWISATA KOTA YOGYAKARTA`, cetak A4 terisolasi & simpan PDF browser, watermark wajib `SIMULASI AKADEMIK — TIDAK BERLAKU SEBAGAI IZIN`, terintegrasi pada Portal Kepala Dinas secara *Read-Only*, Portal Staf, dan Portal Penyelenggara).
+- [x] `Minor-01` — Perbaikan domain pemerintah kota (`jogjaprov.go.id` ke `jogjakota.go.id` / `dispar@jogjakota.go.id`) dan penyeragaman nama instansi `PEMERINTAH KOTA YOGYAKARTA` serta `DINAS PARIWISATA KOTA YOGYAKARTA` tanpa mengubah akun seed terlindungi.
+- [x] `Minor-02` — Audit bebas typo `"pengguana"` di seluruh kode aplikasi serta penerapan helper label jumlah pengguna dinamis (`formatJumlahPengguna`).
+- [x] Penyusunan dokumen manajemen perubahan database & gap analysis role Admin (`PHASE_6B_GAP_ANALYSIS.md`, `DATABASE_CHANGE_PROPOSAL.md`, `FEATURE_REQUIREMENT_MAPPING.md`, serta skrip proposal SQL `backend/migrations/proposals/001_phase6b_admin_kategori_audit.up.sql` & `.down.sql`).
+- [ ] `F-04` — Implementasi CRUD Master Kategori Event & relasi `event.id_kategori` (menunggu persetujuan migrasi database & role `admin` dari pemilik proyek).
+- [ ] `F-21` — Implementasi tabel & tampilan Audit Log Aktivitas Pengguna pada Portal Admin (menunggu persetujuan migrasi database & role `admin` dari pemilik proyek).
+
 ## Phase 7 — Pengujian & Dokumentasi Akhir
 - [ ] Uji 11 skenario alur utama E2E (registrasi s/d evaluasi Kepala Dinas).
 - [ ] Uji 10 skenario gagal (login salah, validasi form, 403 role salah, 404 event, izin ditolak, tiket habis/tidak tersedia, API gagal, DB error, token expired, IDOR).
@@ -78,7 +87,7 @@ Keterangan status: `[x]` Selesai · `[ ]` Belum dikerjakan · `[-]` Ditunda / Ba
 - [-] Lupa password
 - [-] QR code e-ticket & QR scanner check-in
 - [-] Payment gateway (Midtrans/Xendit)
-- [-] Favorit event
+- [-]Favorit event
 - [-] Rating & ulasan ("Cerita Wisatawan")
-- [-] Integrasi peta
-- [-] Ekspor laporan PDF dan Excel
+- [x] Integrasi peta interaktif halaman Detail Event (`F-06` — Leaflet + OpenStreetMap + `GET /api/geocode`)
+- [-] Ekspor laporan PDF dan Excel native server-side
