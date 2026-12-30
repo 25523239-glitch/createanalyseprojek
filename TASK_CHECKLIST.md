@@ -87,7 +87,7 @@ Keterangan status: `[x]` Selesai · `[ ]` Belum dikerjakan · `[-]` Ditunda / Ba
 - [-] Lupa password
 - [-] QR code e-ticket & QR scanner check-in
 - [-] Payment gateway (Midtrans/Xendit)
-- [-]Favorit event
+- [-] Favorit event
 - [-] Rating & ulasan ("Cerita Wisatawan")
 - [x] Integrasi peta interaktif halaman Detail Event (`F-06` — Leaflet + OpenStreetMap + `GET /api/geocode`)
 - [-] Ekspor laporan PDF dan Excel native server-side

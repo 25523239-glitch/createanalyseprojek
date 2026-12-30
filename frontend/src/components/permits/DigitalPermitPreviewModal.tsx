@@ -186,12 +186,12 @@ export function DigitalPermitPreviewModal({ open, permit, onClose }: DigitalPerm
             aria-label="Lembar dokumen pratinjau surat izin format A4"
             className="ej-permit-sheet relative mx-auto w-full max-w-[794px] overflow-hidden rounded-lg border border-[#D4D8D2] bg-white px-5 py-7 text-[#111827] shadow-lg sm:px-12 sm:py-11"
           >
-            {/* Watermark Diagonal Wajib (Tampil di layar & cetak) */}
+            {/* Watermark Diagonal Wajib (Tampil di layar & cetak tanpa menutupi keterbacaan teks) */}
             <div
               aria-hidden="true"
-              className="ej-permit-watermark pointer-events-none absolute inset-0 z-10 flex items-center justify-center overflow-hidden p-4 select-none"
+              className="ej-permit-watermark pointer-events-none absolute inset-0 z-30 flex items-center justify-center overflow-hidden p-4 select-none"
             >
-              <p className="-rotate-24 rounded-xl border-2 border-dashed border-[#9F2D22]/35 px-5 py-3 text-center text-base font-extrabold tracking-widest text-[#9F2D22]/20 uppercase sm:text-2xl">
+              <p className="-rotate-24 rounded-xl border-2 border-dashed border-[#9F2D22]/25 px-5 py-3 text-center text-base font-extrabold tracking-widest text-[#9F2D22]/15 uppercase sm:text-2xl">
                 SIMULASI AKADEMIK — TIDAK BERLAKU SEBAGAI IZIN
               </p>
             </div>

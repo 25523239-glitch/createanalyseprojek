@@ -171,19 +171,35 @@ export function EventLocationMap({ namaEvent, lokasi, latitude, longitude }: Eve
       alt: `Penanda lokasi ${namaEvent} di ${lokasi}`,
     }).addTo(map);
 
+    const containerEl = containerRef.current;
+    const isCompact = containerEl.clientWidth > 0 && containerEl.clientWidth < 380;
+
     marker.bindPopup(buildPopupElement(namaEvent, lokasi, coords.displayName), {
-      maxWidth: 260,
+      maxWidth: isCompact ? 185 : 250,
+      autoPanPaddingTopLeft: L.point(14, 14),
+      autoPanPaddingBottomRight: L.point(62, 14),
       closeButton: true,
     });
     marker.openPopup();
 
-    // Pastikan ukuran tile dihitung ulang setelah layout kontainer selesai dirender
-    const resizeTimer = window.setTimeout(() => {
+    const recenterMap = () => {
       map.invalidateSize();
-    }, 120);
+      map.setView([coords.lat, coords.lon], map.getZoom(), { animate: false });
+      marker.openPopup();
+    };
+
+    const resizeTimer = window.setTimeout(recenterMap, 120);
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(() => {
+        recenterMap();
+      });
+      observer.observe(containerEl);
+    }
 
     return () => {
       window.clearTimeout(resizeTimer);
+      observer?.disconnect();
       map.remove();
       mapRef.current = null;
     };
