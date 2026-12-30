@@ -4,6 +4,17 @@ Catatan perubahan pengembangan aplikasi full-stack **EventJogja — Sistem Manaj
 
 ---
 
+## [Phase 6C] — Database Migration Validation & Preparation (`feat/document-requirements`)
+
+### Added
+- **Validator Migrasi Terisolasi (`backend/scripts/validate-migration-phase6c.js`)**: Mengotomatiskan backup read-only `event_wisata_app` di luar repositori Git, restore ke database uji terisolasi `event_wisata_mig_test`, eksekusi siklus penuh `UP` (6 ke 8 tabel) -> `DOWN` (kembali ke 6 tabel) -> `Re-UP`, verifikasi integritas data 6 tabel inti berbasis digest SHA-256 (`04b2fef...`), 17 uji penolakan constraint, 5 uji skenario bisnis positif (termasuk event multi-hari, event lintas tengah malam, dan pelestarian snapshot `audit_log` pasca-penghapusan akun), serta 13 uji regresi endpoint REST API existing tanpa menyentuh `event_wisata_app`.
+- **Paket ERD Usulan 8 Tabel & Dokumentasi Teknis (`docs/erd-proposed/`)**: Menambahkan diagram Crow's Foot 8 tabel `erd_eventjogja_v2.svg` dan `erd_eventjogja_v2.png`, DDL mandiri `schema_proposed.sql`, kamus data `DATA_DICTIONARY.md`, matriks otorisasi 5 peran `ROLE_PERMISSION_MATRIX.md`, serta laporan empiris `DATABASE_MIGRATION_REPORT.md` tanpa mengubah berkas terlindungi di `docs/erd/`.
+
+### Changed
+- **Revisi Proposal & Skrip Migrasi Database v2.0 (`DATABASE_CHANGE_PROPOSAL.md`, `001_phase6b_admin_kategori_audit.{up,down}.sql`, `PHASE_6B_GAP_ANALYSIS.md`)**: Mengganti `jam_pelaksanaan` menjadi `jam_mulai TIME NULL` dan `jam_selesai TIME NULL` (`chk_event_jam_lengkap`, `chk_event_jam_urutan`), mewajibkan pengisian berpasangan `latitude` & `longitude` (`chk_event_koordinat_pasangan`), menambahkan `nama_pengguna_snapshot` dan `peran_snapshot` pada `audit_log`, menambahkan `tanggal_terbit DATE NULL` beserta `chk_izin_penerbitan_resmi` pada `izin_event`, merinci SOP backup/restore/rollback, serta mendokumentasikan penegakan `pengguna.status_akun` pada setiap request terproteksi dan perlindungan admin aktif terakhir.
+
+---
+
 ## [Phase 6B] — Additional Features & Document Requirements Alignment (`feat/document-requirements`)
 
 ### Added

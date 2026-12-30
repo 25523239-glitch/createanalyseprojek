@@ -72,6 +72,12 @@ Keterangan status: `[x]` Selesai · `[ ]` Belum dikerjakan · `[-]` Ditunda / Ba
 - [ ] `F-04` — Implementasi CRUD Master Kategori Event & relasi `event.id_kategori` (menunggu persetujuan migrasi database & role `admin` dari pemilik proyek).
 - [ ] `F-21` — Implementasi tabel & tampilan Audit Log Aktivitas Pengguna pada Portal Admin (menunggu persetujuan migrasi database & role `admin` dari pemilik proyek).
 
+## Phase 6C — Database Migration Validation & Preparation
+- [x] Revisi proposal skema 8 tabel (`DATABASE_CHANGE_PROPOSAL.md` v2.0 & `001_phase6b_admin_kategori_audit.{up,down}.sql`): penggantian `jam_pelaksanaan` menjadi `jam_mulai`/`jam_selesai` (mendukung multi-hari & lintas tengah malam), pasangan koordinat `chk_event_koordinat_pasangan`, snapshot historis `audit_log` (`nama_pengguna_snapshot`, `peran_snapshot`), atribut `izin_event.tanggal_terbit` + `chk_izin_penerbitan_resmi`, serta aturan penegakan `pengguna.status_akun` & proteksi admin aktif terakhir.
+- [x] Pengujian migrasi terisolasi pada `event_wisata_mig_test` (`backend/scripts/validate-migration-phase6c.js`): backup & restore terverifikasi di luar Git, siklus `UP` (6 ke 8 tabel) -> 17 uji penolakan constraint + 5 uji skenario positif + 13 uji endpoint API existing -> `DOWN` rollback (kembali 6 tabel) -> `Re-UP`, dengan kecocokan SHA-256 data 6 tabel inti 100% dan `event_wisata_app` utama tidak tersentuh.
+- [x] Penyusunan rancangan ERD v2 Crow's Foot & dokumentasi lengkap di `docs/erd-proposed/` (`erd_eventjogja_v2.svg`, `erd_eventjogja_v2.png`, `schema_proposed.sql`, `DATA_DICTIONARY.md`, `DATABASE_MIGRATION_REPORT.md`, `ROLE_PERMISSION_MATRIX.md`) tanpa mengubah `docs/erd/`.
+- [ ] Persetujuan pemilik proyek untuk menjalankan migrasi pada database utama `event_wisata_app`.
+
 ## Phase 7 — Pengujian & Dokumentasi Akhir
 - [ ] Uji 11 skenario alur utama E2E (registrasi s/d evaluasi Kepala Dinas).
 - [ ] Uji 10 skenario gagal (login salah, validasi form, 403 role salah, 404 event, izin ditolak, tiket habis/tidak tersedia, API gagal, DB error, token expired, IDOR).
