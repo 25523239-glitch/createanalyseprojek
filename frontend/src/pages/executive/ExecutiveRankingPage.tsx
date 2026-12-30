@@ -6,7 +6,7 @@ import { EmptyState, ErrorState, Skeleton } from '../../components/ui/FeedbackSt
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { ApiError } from '../../lib/apiClient';
 import { dashboardService } from '../../services/dashboardService';
-import { formatAngka, formatDesimal, formatRentangTanggal, formatRupiahAngka } from '../../utils/format';
+import { formatAngka, formatDesimal, formatJumlahPengguna, formatRentangTanggal, formatRupiahAngka } from '../../utils/format';
 
 export function ExecutiveRankingPage() {
   const [dari, setDari] = useState('');
@@ -323,16 +323,17 @@ export function ExecutiveRankingPage() {
 
             {/* Q7 Wisatawan Belum Pernah Memesan (Target Promosi) */}
             <section className="rounded-[24px] border border-[#E1E7DF] bg-white p-6 shadow-xs">
-              <div className="flex items-center justify-between gap-2 border-b border-[#E1E7DF] pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E1E7DF] pb-4">
                 <div className="flex items-center gap-2">
                   <Users className="h-5 w-5 text-[#2D5241]" aria-hidden="true" />
                   <div>
                     <p className="text-xs font-bold tracking-widest text-[#8B672D] uppercase">Jangkauan Pengguna</p>
                     <h3 className="font-editorial text-2xl font-bold text-[#16261F]">
-                      Wisatawan Terdaftar yang Belum Pernah Memesan Tiket ({formatAngka(unbookedTourists.length)})
+                      Wisatawan Terdaftar yang Belum Pernah Memesan Tiket
                     </h3>
                   </div>
                 </div>
+                <StatusBadge tone="neutral">{formatJumlahPengguna(unbookedTourists.length)}</StatusBadge>
               </div>
               {unbookedTourists.length === 0 ? (
                 <div className="mt-4">

@@ -40,6 +40,11 @@ export function formatAngka(n: number | null | undefined): string {
   return new Intl.NumberFormat('id-ID').format(n);
 }
 
+export function formatJumlahPengguna(jumlah: number | null | undefined): string {
+  const aman = jumlah === null || jumlah === undefined || Number.isNaN(jumlah) ? 0 : Math.max(0, Math.trunc(jumlah));
+  return `${new Intl.NumberFormat('id-ID').format(aman)} pengguna`;
+}
+
 export function formatDesimal(n: number | null | undefined, digits = 2): string {
   if (n === null || n === undefined || Number.isNaN(n)) return '—';
   return new Intl.NumberFormat('id-ID', {
