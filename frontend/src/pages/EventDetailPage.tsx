@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   Building2,
   Calendar,
+  Clock3,
   Mail,
   MapPin,
   Share2,
   ShieldCheck,
+  Tag,
   Ticket,
 } from 'lucide-react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -19,6 +21,10 @@ import { ErrorState, NotFoundView, Skeleton, StateAlert } from '../components/ui
 import { Breadcrumb } from '../components/ui/NavigationWidgets';
 import { ApprovalBadge, LifecycleBadge } from '../components/ui/StatusBadge';
 import { useAuth } from '../context/AuthContext';
+
+const EventLocationMap = lazy(() =>
+  import('../components/events/EventLocationMap').then((m) => ({ default: m.EventLocationMap })),
+);
 import { useToast } from '../context/ToastContext';
 import { ApiError } from '../lib/apiClient';
 import { eventService } from '../services/eventService';
@@ -248,6 +254,12 @@ export function EventDetailPage() {
               <div className="absolute top-4 left-4 flex flex-wrap gap-2">
                 <LifecycleBadge status={event.status_siklus} />
                 <ApprovalBadge status={event.status_izin} />
+                {event.nama_kategori && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#E1E7DF] bg-white/95 px-3 py-1 text-xs font-semibold text-[#16261F] shadow-xs">
+                    <Tag className="h-3 w-3 text-[#8B672D]" aria-hidden="true" />
+                    {event.nama_kategori}
+                  </span>
+                )}
               </div>
             </div>
 
@@ -255,7 +267,7 @@ export function EventDetailPage() {
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E1E7DF] pb-5">
                 <div>
                   <p className="text-[11px] font-bold tracking-widest text-[#8B672D] uppercase">
-                    EVENT TERVERIFIKASI DINAS PARIWISATA
+                    EVENT TERVERIFIKASI DINAS PARIWISATA KOTA YOGYAKARTA
                   </p>
                   <h1 className="mt-1 font-editorial text-3xl font-bold text-[#16261F] sm:text-5xl">
                     {event.nama_event}
@@ -275,6 +287,12 @@ export function EventDetailPage() {
                     <p className="mt-0.5 text-sm font-bold text-[#16261F]">
                       {formatRentangTanggal(event.tanggal_mulai, event.tanggal_selesai)}
                     </p>
+                    {event.jam_pelaksanaan && (
+                      <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[#5A6860]">
+                        <Clock3 className="h-3.5 w-3.5 text-[#8B672D]" aria-hidden="true" />
+                        {event.jam_pelaksanaan}
+                      </p>
+                    )}
                   </div>
                 </div>
                 <div className="flex items-start gap-3 rounded-2xl border border-[#E1E7DF] bg-[#FAF7F2] p-4">
@@ -292,6 +310,22 @@ export function EventDetailPage() {
                   {event.deskripsi || 'Penyelenggara belum menambahkan deskripsi rinci untuk acara ini.'}
                 </p>
               </div>
+
+              {/* Peta Lokasi Interaktif (Leaflet + OpenStreetMap) */}
+              <Suspense
+                fallback={
+                  <div className="mt-8 space-y-2" aria-busy="true">
+                    <Skeleton className="h-72 w-full rounded-2xl" />
+                  </div>
+                }
+              >
+                <EventLocationMap
+                  namaEvent={event.nama_event}
+                  lokasi={event.lokasi}
+                  latitude={event.latitude}
+                  longitude={event.longitude}
+                />
+              </Suspense>
 
               {/* Informasi Penyelenggara */}
               <div className="mt-8 rounded-2xl border border-[#DCE5D6] bg-[#F2F6F1]/70 p-5">

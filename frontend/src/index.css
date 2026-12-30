@@ -221,6 +221,17 @@
   right: -12px;
 }
 
+/* Penyesuaian kontainer peta Leaflet agar selaras dengan tipografi EventJogja tanpa bocor z-index */
+.ej-map-wrapper .leaflet-container {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  z-index: 0;
+}
+
+.ej-leaflet-pin {
+  background: transparent;
+  border: 0;
+}
+
 @media print {
   body {
     background-color: #ffffff !important;

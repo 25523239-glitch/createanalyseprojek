@@ -10,6 +10,7 @@ const bcrypt = require('bcryptjs');
 const db = require('../src/db');
 const { createApp } = require('../src/app');
 const { signToken } = require('../src/middleware/auth');
+const geocodeRoute = require('../src/routes/geocode');
 
 const app = createApp();
 const token = (id, peran) => `Bearer ${signToken({ id_pengguna: id, peran })}`;
@@ -674,4 +675,95 @@ test('GET /dashboard/ringkasan-eksekutif mengembalikan tren_pemesanan dan indika
   assert.ok(Array.isArray(res.body.data.tren_pemesanan));
   assert.equal(typeof res.body.data.event.total_penyelenggara, 'number');
   assert.equal(typeof res.body.data.dampak_pariwisata.total_pengunjung_terbaru_per_event, 'number');
+});
+
+test('GET /api/geocode: validasi lokasi kosong atau terlalu pendek -> 400', async () => {
+  const res1 = await request(app).get('/api/geocode');
+  assert.equal(res1.status, 400);
+  assert.equal(res1.body.error.kode, 'VALIDASI_GAGAL');
+
+  const res2 = await request(app).get('/api/geocode?lokasi=A');
+  assert.equal(res2.status, 400);
+  assert.equal(res2.body.error.kode, 'VALIDASI_GAGAL');
+});
+
+test('GET /api/geocode: mengembalikan koordinat aktual di DIY dan memakai cache pada pemanggilan berikutnya', async () => {
+  geocodeRoute.clearCache();
+  let jumlahFetch = 0;
+  geocodeRoute.setFetcher(async () => {
+    jumlahFetch += 1;
+    return {
+      ok: true,
+      status: 200,
+      async json() {
+        return [
+          {
+            lat: '-7.800145',
+            lon: '110.367652',
+            display_name: 'Taman Budaya Yogyakarta, Jalan Sriwedani, Gondomanan, Kota Yogyakarta, Daerah Istimewa Yogyakarta, Indonesia',
+            addresstype: 'arts_centre',
+            address: {
+              city: 'Kota Yogyakarta',
+              state: 'Daerah Istimewa Yogyakarta',
+              country: 'Indonesia',
+            },
+          },
+        ];
+      },
+    };
+  });
+
+  try {
+    const first = await request(app).get('/api/geocode?lokasi=Taman%20Budaya%20Yogyakarta');
+    assert.equal(first.status, 200);
+    assert.equal(first.body.data.found, true);
+    assert.equal(first.body.data.latitude, -7.800145);
+    assert.equal(first.body.data.longitude, 110.367652);
+    assert.equal(first.body.data.cached, false);
+    assert.equal(jumlahFetch, 1);
+
+    const second = await request(app).get('/api/geocode?lokasi=taman%20budaya%20yogyakarta');
+    assert.equal(second.status, 200);
+    assert.equal(second.body.data.found, true);
+    assert.equal(second.body.data.cached, true);
+    assert.equal(jumlahFetch, 1);
+  } finally {
+    geocodeRoute.setFetcher(null);
+    geocodeRoute.clearCache();
+  }
+});
+
+test('GET /api/geocode: lokasi di luar DIY atau tidak ditemukan mengembalikan found=false tanpa koordinat fiktif', async () => {
+  geocodeRoute.clearCache();
+  geocodeRoute.setFetcher(async () => ({
+    ok: true,
+    status: 200,
+    async json() {
+      return [
+        {
+          lat: '-7.5744',
+          lon: '110.8281',
+          display_name: 'Alun-Alun Utara, Pasar Kliwon, Surakarta, Jawa Tengah, Indonesia',
+          addresstype: 'square',
+          address: {
+            city: 'Surakarta',
+            state: 'Jawa Tengah',
+            country: 'Indonesia',
+          },
+        },
+      ];
+    },
+  }));
+
+  try {
+    const res = await request(app).get('/api/geocode?lokasi=Aula%20Fiktif%20Tidak%20Dikenal%20999');
+    assert.equal(res.status, 200);
+    assert.equal(res.body.data.found, false);
+    assert.equal(res.body.data.latitude, null);
+    assert.equal(res.body.data.longitude, null);
+    assert.equal(res.body.data.reason, 'NOT_FOUND');
+  } finally {
+    geocodeRoute.setFetcher(null);
+    geocodeRoute.clearCache();
+  }
 });

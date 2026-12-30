@@ -58,6 +58,10 @@ export interface EventItem {
   lokasi: string;
   tanggal_mulai: string;
   tanggal_selesai: string;
+  jam_pelaksanaan?: string | null;
+  nama_kategori?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
   harga_tiket: number;
   id_penyelenggara: number;
   penyelenggara: string;
@@ -311,4 +315,16 @@ export interface ExecutiveSummary {
     tiket_dipesan: number;
     nilai_pesanan: number;
   }>;
+}
+
+export interface GeocodeResult {
+  found: boolean;
+  lokasi: string;
+  latitude: number | null;
+  longitude: number | null;
+  display_name: string | null;
+  reason: 'NOT_FOUND' | 'PROVIDER_UNAVAILABLE' | null;
+  provider: string;
+  attribution: string;
+  cached: boolean;
 }
